@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { STORE_API, publicGet, wcAdminGet } from "./client";
 import { stripHtml } from "../format";
 import type {
@@ -43,15 +44,22 @@ export function mapProduct(p: WooStoreProduct): Product {
   };
 }
 
+/**
+ * The whole catalogue (18 products) is fetched ONCE per revalidation window and shared by
+ * every screen. React cache() dedupes it within a render; the Next data cache shares it across requests.
+ */
+const loadCatalogue = cache(() => publicGet<WooStoreProduct[]>(`${STORE_API}/products?per_page=100`, 600));
+
 export async function getProducts(opts: { category?: number | string; search?: string; perPage?: number; orderby?: string; order?: "asc" | "desc"; include?: number[] } = {}): Promise<Product[]> {
-  const q = new URLSearchParams({ per_page: String(opts.perPage ?? 100) });
-  if (opts.category) q.set("category", String(opts.category));
-  if (opts.search) q.set("search", opts.search);
-  if (opts.orderby) q.set("orderby", opts.orderby);
-  if (opts.order) q.set("order", opts.order);
-  if (opts.include?.length) q.set("include", opts.include.join(","));
-  const raw = await publicGet<WooStoreProduct[]>(`${STORE_API}/products?${q}`, opts.search ? 60 : 300);
-  return raw.map(mapProduct);
+  let raw = await loadCatalogue();
+  if (opts.category) raw = raw.filter((p) => p.categories.some((c) => c.id === Number(opts.category)));
+  if (opts.include?.length) raw = raw.filter((p) => opts.include!.includes(p.id));
+  if (opts.search) {
+    const q = opts.search.toLowerCase();
+    raw = raw.filter((p) => `${p.name} ${p.short_description} ${p.categories.map((c) => c.name).join(" ")}`.toLowerCase().includes(q));
+  }
+  if (opts.orderby === "date") raw = [...raw].sort((a, b) => (opts.order === "asc" ? a.id - b.id : b.id - a.id));
+  return raw.slice(0, opts.perPage ?? 100).map(mapProduct);
 }
 
 export async function getNewProducts(limit = 4): Promise<Product[]> {
@@ -59,7 +67,7 @@ export async function getNewProducts(limit = 4): Promise<Product[]> {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  const raw = await publicGet<WooStoreCategory[]>(`${STORE_API}/products/categories?per_page=100&hide_empty=false`);
+  const raw = await publicGet<WooStoreCategory[]>(`${STORE_API}/products/categories?per_page=100&hide_empty=false`, 600);
   const order = ["womens-handbags", "womens-wallets", "mens-wallets", "belts", "card-holders", "travel-accessories", "laptop-sleeves", "other-leather-accessories"];
   return raw
     .filter((c) => c.slug !== "uncategorized")
@@ -72,8 +80,8 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
-  const list = await publicGet<WooStoreProduct[]>(`${STORE_API}/products?slug=${encodeURIComponent(slug)}`);
-  const raw = list[0];
+  const raw = (await loadCatalogue()).find((p) => p.slug === slug)
+    ?? (await publicGet<WooStoreProduct[]>(`${STORE_API}/products?slug=${encodeURIComponent(slug)}`, 600))[0];
   if (!raw) return null;
   const base = mapProduct(raw);
 
@@ -86,7 +94,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
     const driving = raw.attributes.filter((a) => a.has_variations && a.terms.length > 0);
     options = driving.map((a) => ({ name: a.name, slug: a.taxonomy ?? a.name, terms: [...a.terms].sort((x, y) => (parseFloat(x.name) || 0) - (parseFloat(y.name) || 0) || x.name.localeCompare(y.name)) }));
 
-    const full = await publicGet<WooStoreProduct[]>(`${STORE_API}/products?type=variation&parent=${raw.id}&per_page=100`);
+    const full = await publicGet<WooStoreProduct[]>(`${STORE_API}/products?type=variation&parent=${raw.id}&per_page=100`, 600);
     const byId = new Map(full.map((v) => [v.id, v]));
     const unit = raw.prices.currency_minor_unit ?? 2;
 

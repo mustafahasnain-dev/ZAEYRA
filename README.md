@@ -54,8 +54,8 @@ lib/site.ts     nav, static imagery, swatch colours
 
 | # | Route | Notes |
 | --- | --- | --- |
-| 1 | `/` | Welcome splash, no data fetch |
-| 2 | `/home` | Hero, category tiles, New this season, The atelier (wp/v2 page `atelier`, fallback copy), trust strip |
+| 1 | (removed) | Welcome splash removed: `/` is the storefront home |
+| 2 | `/` (`/home` redirects) | Hero, category tiles, New this season, The atelier (wp/v2 page `atelier`, fallback copy), trust strip |
 | 3 | `/shop` | 8 categories with counts |
 | 4 | `/shop/[slug]` | Chips (All + colours in that category), sort/filter button; `/shop/all` lists everything |
 | 5 | `/product/[slug]` | Swipeable gallery 1/n, swatches, sizes (out of stock = disabled), quantity, accordions, "Carries well with", sticky bar |

@@ -9,7 +9,7 @@ export const SITE = {
 };
 
 export const TABS = [
-  { href: "/home", label: "Home", icon: "home" },
+  { href: "/", label: "Home", icon: "home" },
   { href: "/shop", label: "Shop", icon: "shop" },
   { href: "/search", label: "Search", icon: "search" },
   { href: "/saved", label: "Saved", icon: "heart" },

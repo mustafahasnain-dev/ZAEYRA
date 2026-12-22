@@ -5,6 +5,7 @@ import { stripHtml } from "../format";
 import type { Cart, CartLine } from "./types";
 
 const COOKIE = "zaeyra_cart_token";
+const NONCE_COOKIE = "zaeyra_cart_nonce";
 
 interface RawCart {
   items: {
@@ -46,10 +47,15 @@ async function call(method: "GET" | "POST", path: string, body?: unknown): Promi
   const headers: Record<string, string> = { Accept: "application/json" };
   if (token) headers["Cart-Token"] = token;
 
-  const prime = await fetch(`${STORE_API}/cart`, { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
-  token = prime.headers.get("Cart-Token") ?? token;
-  const nonce = prime.headers.get("Nonce");
-  let res = prime;
+  // Reuse the stored nonce for writes: one round trip instead of two. Fall back to priming with a GET.
+  let nonce: string | null = method === "POST" ? jar.get(NONCE_COOKIE)?.value ?? null : null;
+  let prime: Response | null = null;
+  if (method === "GET" || !nonce || !token) {
+    prime = await fetch(`${STORE_API}/cart`, { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
+    token = prime.headers.get("Cart-Token") ?? token;
+    nonce = prime.headers.get("Nonce") ?? nonce;
+  }
+  let res = prime as Response;
 
   if (method === "POST") {
     res = await fetch(`${STORE_API}${path}`, {
@@ -59,7 +65,10 @@ async function call(method: "GET" | "POST", path: string, body?: unknown): Promi
       cache: "no-store",
     });
     token = res.headers.get("Cart-Token") ?? token;
+    if (res.status === 401 && !prime) { jar.delete(NONCE_COOKIE); return call(method, path, body); } // stale nonce: retry once with a fresh one
   }
+  const freshNonce = res.headers.get("Nonce") ?? nonce;
+  if (freshNonce) jar.set(NONCE_COOKIE, freshNonce, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 10 });
 
   if (token) jar.set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
   if (!res.ok) {

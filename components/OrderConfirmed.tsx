@@ -47,7 +47,7 @@ export function OrderConfirmed({ orderRef }: { orderRef?: string }) {
       </section>
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-hairline bg-ivory px-gutter pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:static md:mt-8 md:max-w-none md:border-0 md:px-0 md:pb-0">
-        <Link href="/home" className="btn-ink">Continue shopping</Link>
+        <Link href="/" className="btn-ink">Continue shopping</Link>
       </div>
     </div>
   );

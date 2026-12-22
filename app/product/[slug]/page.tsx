@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPairings, getProductBySlug } from "@/lib/woo";
+import { getPairings, getProductBySlug, getProducts } from "@/lib/woo";
 import { PageHeader } from "@/components/PageHeader";
 import { ProductView } from "@/components/ProductView";
 import { Accordion } from "@/components/Accordion";
@@ -13,6 +13,12 @@ import { SITE } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Pre-render every product at build time; refresh in the background every 10 minutes. */
+export const revalidate = 600;
+export async function generateStaticParams() {
+  try { return (await getProducts()).map((p) => ({ slug: p.slug })); } catch { return []; }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProductBySlug(slug).catch(() => null);
@@ -22,11 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Screen 5 — Product page. */
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  let product;
-  try { product = await getProductBySlug(slug); }
-  catch { return <div className="pb-32"><PageHeader back="/shop" /><ErrorState message="This piece couldn’t be loaded." /></div>; }
+  let product, pairings;
+  try {
+    // Everything in parallel; the catalogue itself is cached and shared, so only variations hit the network.
+    const base = (await getProducts()).find((p) => p.slug === slug);
+    [product, pairings] = await Promise.all([
+      getProductBySlug(slug),
+      base ? getPairings(base).catch(() => []) : Promise.resolve([]),
+    ]);
+  } catch { return <div className="pb-32"><PageHeader back="/shop" /><ErrorState message="This piece couldn’t be loaded." /></div>; }
   if (!product) notFound();
-  const pairings = await getPairings(product).catch(() => []);
 
   return (
     <div className="pb-40 md:pb-20">

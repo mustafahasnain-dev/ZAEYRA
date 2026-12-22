@@ -10,14 +10,13 @@ import { TABS } from "@/lib/site";
 export function DesktopHeader() {
   const path = usePathname();
   const { items } = useWishlist();
-  if (path === "/") return null;
   return (
     <header className="sticky top-0 z-40 hidden border-b border-hairline bg-ivory/95 backdrop-blur md:block">
       <div className="flex h-[72px] items-center justify-between px-gutter">
-        <Link href="/home" className="font-serif text-[26px] tracking-[0.4em]" aria-label="ZAEYRA home">ZAEYRA</Link>
+        <Link href="/" className="font-serif text-[26px] tracking-[0.4em]" aria-label="ZAEYRA home">ZAEYRA</Link>
         <nav aria-label="Primary" className="flex items-center gap-8">
           {TABS.map((t) => {
-            const active = path === t.href || (t.href !== "/home" && path.startsWith(t.href));
+            const active = path === t.href || (t.href !== "/" && path.startsWith(t.href));
             return (
               <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined}
                 className={`inline-flex min-h-touch items-center border-b-2 text-[13px] uppercase tracking-[0.14em] ${active ? "border-burgundy text-burgundy" : "border-transparent text-ink hover:text-burgundy"}`}>
