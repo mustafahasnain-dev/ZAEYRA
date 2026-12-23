@@ -15,7 +15,7 @@ export function HeartButton({ product, className = "", showLabel = false }: { pr
   return (
     <button type="button" aria-pressed={saved} aria-label={saved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
       onClick={(e) => { e.preventDefault(); toggle(toSaved(product)); }}
-      className={`flex min-h-touch min-w-touch items-center justify-center gap-2 ${saved ? "text-burgundy" : "text-ink"} ${className}`}>
+      className={`flex min-h-touch min-w-touch items-center justify-center gap-2 ${saved ? "text-z-accent" : "text-ink"} ${className}`}>
       <Icon name={saved ? "heart-fill" : "heart"} width={20} height={20} />
       {showLabel && <span className="text-[13px]">{saved ? "Saved" : "Save"}</span>}
     </button>

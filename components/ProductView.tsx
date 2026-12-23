@@ -14,7 +14,7 @@ const isColour = (n: string) => /colou?r/i.test(n);
 
 /** Client part of Screen 5: gallery, variant selection, quantity and the sticky bottom bar. Static sections arrive as children. */
 export function ProductView({ product, children }: { product: ProductDetail; children: React.ReactNode }) {
-  const { add } = useCart();
+  const { add, setBagOpen } = useCart();
   const [adding, setAdding] = useState(false);
   const [selected, setSelected] = useState<Record<string, string>>(() => {
     const first: Record<string, string> = {};
@@ -36,6 +36,10 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
     product.variations.some((v) => v.inStock && v.values[optName] === slug &&
       product.options.every((o) => o.name === optName || !selected[o.name] || v.values[o.name] === selected[o.name]));
 
+  // Show the chosen colour straight away, before a size is picked.
+  const colourOption = product.options.find((o) => isColour(o.name));
+  const shown = match ?? (colourOption && product.variations.find((v) => v.image && v.values[colourOption.name] === selected[colourOption.name]));
+
   const missing = product.options.find((o) => !selected[o.name]);
   const price = match ? match.price : product.price;
   const priceMax = match ? undefined : product.priceMax;
@@ -52,14 +56,15 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
     setAdding(true);
     const ok = await add(targetId, qty);
     setAdding(false);
+    if (ok) setBagOpen(true);
     setStatus(ok ? { kind: "ok", text: "Added to your bag." } : { kind: "err", text: "We couldn’t add this to your bag. Please try again." });
   }
 
   return (
     <div className="md:grid md:grid-cols-2 md:items-start md:gap-14 md:px-gutter md:pt-8">
-      <div className="md:sticky md:top-24"><Gallery images={product.images} name={product.name} focusId={match?.image?.id} /></div>
+      <div className="md:sticky md:top-28"><Gallery images={product.images} name={product.name} focusId={shown?.image?.id} /></div>
       <div className="px-gutter pt-6 md:px-0 md:pt-0">
-        <p className="text-[12px] uppercase tracking-[0.16em] text-taupe">{product.categories[0]?.name}</p>
+        <p className="text-[12px] uppercase tracking-[0.24em] text-z-accent">{product.categories[0]?.name}</p>
         <h1 className="mt-2 text-[40px] md:text-[56px]">{product.name}</h1>
         <p className="mt-3 text-[18px]"><Price amount={price} max={priceMax} /></p>
         {product.shortDescription && <p className="mt-4 text-taupe">{product.shortDescription}</p>}
@@ -82,7 +87,7 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
                 ) : (
                   <button key={t.slug} type="button" aria-pressed={on} disabled={!ok}
                     onClick={() => setSelected({ ...selected, [o.name]: t.slug })}
-                    className={`min-h-touch min-w-[64px] border px-4 text-[14px] ${on ? "border-ink bg-ink text-ivory" : "border-hairline"} disabled:text-taupe/60 disabled:line-through disabled:opacity-60`}>
+                    className={`min-h-touch min-w-[64px] border px-4 text-[14px] ${on ? "border-ink bg-ink text-ivory" : "border-ink"} disabled:text-taupe/60 disabled:line-through disabled:opacity-60`}>
                     {t.name}
                     {!ok && <span className="sr-only"> (out of stock)</span>}
                   </button>
@@ -100,12 +105,12 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
         <div className="mt-8">{children}</div>
 
       {/* Sticky bottom bar (mobile); inline under the options on desktop */}
-      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] border-t border-hairline bg-ivory px-gutter pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:static md:mt-8 md:max-w-none md:border-0 md:px-0 md:pb-0">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory px-gutter pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:static md:mt-8 md:max-w-none md:border-0 md:px-0 md:pb-0">
         <p role="status" className={`mb-2 text-[13px] ${status?.kind === "err" ? "text-error" : "text-success"}`}>
           {status?.text}{status?.kind === "ok" && <> <Link href="/bag" className="underline underline-offset-2">View bag</Link></>}
         </p>
         <div className="grid grid-cols-[auto_1fr] items-center gap-3">
-          <HeartButton product={product} showLabel className="border border-hairline px-3" />
+          <HeartButton product={product} showLabel className="min-h-[52px] border border-ink px-4" />
           <button type="button" className="btn-primary" disabled={!purchasable || adding} onClick={addToBag}>{adding ? "Adding…" : label}</button>
         </div>
       </div>

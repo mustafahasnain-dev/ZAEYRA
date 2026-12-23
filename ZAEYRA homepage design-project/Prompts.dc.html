@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZAEYRA image prompts</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&amp;family=Jost:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="background:#F3EEE6;color:#1A1511;font-family:'Jost',system-ui,sans-serif;min-height:100%">
+<div style="max-width:880px;margin:0 auto;padding:56px 32px 72px;box-sizing:border-box">
+
+<div style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#9A5B2E">ZAEYRA · Image brief</div>
+<h1 style="margin:12px 0 12px;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:46px;line-height:1.05">Image prompts</h1>
+<p style="margin:0 0 32px;font-size:16px;line-height:1.6;color:#5A4E43;max-width:640px">One prompt per picture slot in the homepage. Generate every image with the same tool and the same style block so the whole store looks like one shoot.</p>
+
+<div style="background:#17120E;color:#EDE5D8;padding:28px;margin-bottom:12px">
+<div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#C98F57;margin-bottom:10px">Style block · add to the end of every prompt</div>
+<p style="margin:0;font-size:15px;line-height:1.65;color:#D3C8B8">Editorial luxury leather goods photography, full-grain leather with visible natural grain and fine pores, hand-stitched seams with slightly uneven artisan thread, burnished edges, soft directional window light from the left, deep soft shadows, warm neutral colour palette, shallow depth of field, 85mm lens, medium-format look, subtle film grain, quiet minimal composition, no text, no logos, no watermark, no brand marks.</p>
+</div>
+<div style="background:#E8DFD0;padding:24px 28px;margin-bottom:40px">
+<div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#6B5E52;margin-bottom:8px">Negative prompt (if your tool has one)</div>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#3A3028">plastic or glossy fake leather, oversaturated colours, distorted or melted hardware, extra straps or handles, warped stitching, faces, text, logos, watermark, stock-photo look, harsh flash, cluttered background</p>
+</div>
+
+<sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+<div style="border-top:1px dashed #9A5B2E;padding:28px 0 32px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
+<div style="display:flex;align-items:baseline;gap:14px"><span style="font-size:13px;letter-spacing:.18em;color:#9A5B2E">{{it.id}}</span><span style="font-family:'Cormorant Garamond',serif;font-size:28px">{{it.title}}</span></div>
+<div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#6B5E52">{{it.ratio}}</div>
+</div>
+<div style="font-size:14px;color:#6B5E52;margin:6px 0 14px">{{it.where}}</div>
+<p style="margin:0;font-size:16px;line-height:1.65;background:#FBF8F3;border:1px solid #DDD3C4;padding:18px 20px">{{it.prompt}}</p>
+</div>
+</sc-for>
+
+<div style="border-top:1px dashed #9A5B2E;padding-top:28px;font-size:15px;line-height:1.65;color:#5A4E43">
+<div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9A5B2E;margin-bottom:8px">Tips</div>
+Generate each hero and collection image wider than you need (for example 3:2) and crop for mobile and desktop. Keep the leather colours identical to your real products. For the product pages themselves, use photos of the real items once you have them, because customers will compare what arrives with what they saw.
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":3900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { items: [
+      { id:'H1', title:'Hero', ratio:'3:2 wide, subject right of centre', where:'Mobile and desktop hero. Keep the left third dark and empty for the headline.',
+        prompt:'Extreme close view of a cognac full-grain leather tote bag resting on a dark walnut surface, the side seam, hand-stitching and burnished edge in sharp focus, the rest of the bag falling softly into darkness, light raking across the grain from the left, deep espresso-brown plaster wall behind, large area of calm dark negative space on the left third of the frame.' },
+      { id:'P1', title:'Structured Tote · front', ratio:'4:5', where:'Product card 1, main image.',
+        prompt:'A structured cognac leather tote bag, front three-quarter view, centred on a seamless warm grey studio backdrop, crisp focus across the whole bag, soft realistic shadow beneath it, clean luxury packshot.' },
+      { id:'P1b', title:'Structured Tote · detail', ratio:'4:5', where:'Product card 1, second image (hover or swipe).',
+        prompt:'Macro close-up of the handle attachment and stitching on a cognac leather tote, thread and edge paint in sharp focus, beautiful natural grain, background melting into soft warm grey.' },
+      { id:'P2', title:'Everyday Crossbody · front', ratio:'4:5', where:'Product card 2, main image.',
+        prompt:'A compact espresso-brown leather crossbody bag with small antique-brass hardware, front view, adjustable strap neatly arranged, on a seamless warm grey studio backdrop, soft shadow, clean luxury packshot.' },
+      { id:'P2b', title:'Everyday Crossbody · detail', ratio:'4:5', where:'Product card 2, second image.',
+        prompt:'Close-up of an antique-brass buckle and strap adjuster on espresso-brown leather, visible edge paint and stitching, shallow depth of field, warm grey background.' },
+      { id:'P3', title:'Slim Bifold · front', ratio:'4:5', where:'Product card 3, main image.',
+        prompt:'A slim tan vegetable-tanned leather bifold wallet standing slightly open to show card slots, on a seamless warm grey studio backdrop, soft shadow, clean luxury packshot.' },
+      { id:'P3b', title:'Slim Bifold · in hand', ratio:'4:5', where:'Product card 3, second image.',
+        prompt:'A hand (no face visible) holding a tan leather bifold wallet, cropped at the wrist, wearing a plain dark sleeve, dark softly blurred background, warm side light.' },
+      { id:'P4', title:'Classic Belt · coiled', ratio:'4:5', where:'Product card 4, main image.',
+        prompt:'A black full-grain leather belt coiled in a neat spiral with the brass buckle on top, centred on a seamless warm grey studio backdrop, soft shadow, clean luxury packshot.' },
+      { id:'P4b', title:'Classic Belt · buckle macro', ratio:'4:5', where:'Product card 4, second image.',
+        prompt:'Macro close-up of a brushed brass belt buckle and punched holes on black leather, crisp grain and stitched edge, shallow depth of field, dark warm background.' },
+      { id:'A1', title:'Atelier hands', ratio:'4:5', where:'The craft section.',
+        prompt:'A craftsperson’s hands hand-stitching a leather piece with an awl and waxed thread on a worn wooden workbench, tools laid out neatly, warm tungsten light, no face visible, shallow depth of field, rich dark tones.' },
+      { id:'C1', title:'The Travel Edit', ratio:'3:2', where:'Collections, large tile.',
+        prompt:'A leather weekender bag resting on a pale stone bench in a quiet sunlit hotel corridor, muted warm tones, soft natural window light, no people, calm and spacious composition.' },
+      { id:'C2', title:'Small goods flat lay', ratio:'4:5', where:'Collections, second tile.',
+        prompt:'Top-down flat lay of a leather card holder, key fob and coin pouch on dark linen, arranged with generous space between them, soft side light, rich brown and black tones.' },
+      { id:'T1', title:'Category · Bags', ratio:'4:5', where:'Desktop category tile 1.',
+        prompt:'A structured leather tote hanging from the back of a simple wooden chair in a minimal warm-toned room, soft window light, quiet lifestyle moment, no people.' },
+      { id:'T2', title:'Category · Wallets', ratio:'4:5', where:'Desktop category tile 2.',
+        prompt:'A dark leather wallet and a fountain pen resting on a dark wooden desk, moody warm side light, shallow depth of field, no people.' },
+      { id:'T3', title:'Category · Belts', ratio:'4:5', where:'Desktop category tile 3.',
+        prompt:'A tan leather belt loosely coiled on a slab of pale stone with the buckle catching the light, warm neutral tones, soft shadow, minimal composition.' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

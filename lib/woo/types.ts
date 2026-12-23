@@ -1,3 +1,5 @@
+import type { PaymentMethod } from "../checkout";
+
 export interface WooImage {
   id: number;
   src: string;
@@ -47,6 +49,8 @@ export interface WooStoreProduct {
   variations: { id: number; attributes: { name: string; value: string | null }[] }[];
   is_in_stock: boolean;
   is_purchasable: boolean;
+  average_rating: string;
+  review_count: number;
 }
 
 export interface WooStoreCategory {
@@ -73,6 +77,8 @@ export interface Product {
   categories: WooCategoryRef[];
   colours: string[];
   inStock: boolean;
+  rating: number;
+  reviewCount: number;
   shortDescription: string;
   description: string;
 }
@@ -121,5 +127,12 @@ export interface Cart {
   items: CartLine[];
   count: number;
   subtotal: number;
+  delivery: number;
   total: number;
+  /** Usable payment methods. Empty when the store cannot take orders from this site. */
+  paymentMethods: PaymentMethod[];
+  needsDelivery: boolean;
+  deliveryRates: DeliveryRate[];
 }
+
+export interface DeliveryRate { packageId: string; id: string; name: string; price: number; selected: boolean }

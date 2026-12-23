@@ -9,7 +9,11 @@ interface CartCtx {
   loading: boolean;
   error: string | null;
   busy: boolean;
+  bagOpen: boolean;
+  setBagOpen: (open: boolean) => void;
   refresh: () => Promise<void>;
+  /** Use a cart the server has just returned (checkout). */
+  applyCart: (cart: Cart) => void;
   add: (id: number, quantity?: number) => Promise<boolean>;
   setQuantity: (key: string, quantity: number) => Promise<void>;
   remove: (key: string) => Promise<void>;
@@ -35,6 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const run = useCallback(async (fn: () => Promise<Cart>) => {
@@ -49,11 +54,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   const post = (body: object) => () => cartRequest({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const cartValue: CartCtx = useMemo(() => ({
-    cart, loading, error, busy, refresh,
+    cart, loading, error, busy, refresh, applyCart: setCart, bagOpen, setBagOpen,
     add: (id, quantity = 1) => run(post({ action: "add", id, quantity })),
     setQuantity: async (key, quantity) => { await run(post({ action: "update", key, quantity })); },
     remove: async (key) => { await run(post({ action: "remove", key })); },
-  }), [cart, loading, error, busy, refresh, run]);
+  }), [cart, loading, error, busy, refresh, run, bagOpen]);
 
   /* Wishlist: localStorage with an in-memory fallback when storage is blocked (private mode, quota). */
   const [items, setItems] = useState<SavedItem[]>([]);
@@ -62,7 +67,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const memory = useRef<SavedItem[]>([]);
 
   useEffect(() => {
-    try { const raw = window.localStorage.getItem(WISH_KEY); if (raw) setItems(JSON.parse(raw) as SavedItem[]); }
+    try { const raw = window.localStorage.getItem(WISH_KEY); if (raw) { memory.current = JSON.parse(raw) as SavedItem[]; setItems(memory.current); } }
     catch { setPersistent(false); }
     setReady(true);
   }, []);
@@ -77,8 +82,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const wishValue: WishCtx = useMemo(() => ({
     items, ready, persistent,
     has: (id) => items.some((i) => i.id === id),
-    toggle: (item) => commit(items.some((i) => i.id === item.id) ? items.filter((i) => i.id !== item.id) : [item, ...items]),
-    remove: (id) => commit(items.filter((i) => i.id !== id)),
+    toggle: (item) => commit(memory.current.some((i) => i.id === item.id) ? memory.current.filter((i) => i.id !== item.id) : [item, ...memory.current]),
+    remove: (id) => commit(memory.current.filter((i) => i.id !== id)),
   }), [items, ready, persistent, commit]);
 
   return (

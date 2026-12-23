@@ -34,14 +34,14 @@ export function SavedClient() {
           <li key={i.id} className="relative">
             <Link href={`/product/${i.slug}`} className="block">
               <div className="aspect-[4/5]"><ProductImage image={i.image ? { id: i.id, src: i.image.src, thumbnail: i.image.src, alt: i.image.alt } : null} name={i.name} sizes="45vw" /></div>
-              <h2 className="mt-3 font-serif text-[19px] leading-tight">{i.name}</h2>
-              <p className="mt-1 text-[13px] text-taupe"><Price amount={i.price} max={i.priceMax} /></p>
+              <h2 className="mt-3 font-serif text-[20px] leading-[1.2] lg:text-[24px]">{i.name}</h2>
+              <p className="mt-1 text-[14px] lg:text-[15px]"><Price amount={i.price} max={i.priceMax} /></p>
             </Link>
             <button type="button" onClick={() => remove(i.id)} aria-label={`Remove ${i.name} from saved`} className="absolute right-0 top-0 flex min-h-touch min-w-touch items-center justify-center"><Icon name="close" width={18} height={18} /></button>
             {i.type === "variable" || i.price === 0 ? (
-              <Link href={`/product/${i.slug}`} className="btn-outline mt-3 !min-h-touch !px-2 !text-[11px]">Choose options</Link>
+              <Link href={`/product/${i.slug}`} className="btn-outline mt-3 !min-h-touch !px-2 !text-[11px] !tracking-[0.12em]">Choose options</Link>
             ) : (
-              <button type="button" disabled={pending === i.id} onClick={() => void moveToBag(i.id)} className="btn-ink mt-3 !px-2 !text-[11px]">Move to bag</button>
+              <button type="button" disabled={pending === i.id} onClick={() => void moveToBag(i.id)} className="btn-ink mt-3 !min-h-touch !px-2 !text-[11px] !tracking-[0.12em]">Move to bag</button>
             )}
             {moved[i.id] === "err" && <p role="alert" className="mt-1 text-[12px] text-error">Couldn’t add. Try again.</p>}
           </li>

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCategories, getCategoryBySlug, getProducts } from "@/lib/woo";
+import { GROUPS } from "@/lib/home-content";
 import { PageHeader } from "@/components/PageHeader";
 import { CategoryBrowser } from "@/components/CategoryBrowser";
 import { EmptyState, ErrorState } from "@/components/States";
+import { PageTitle } from "@/components/PageTitle";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: slug === "all" ? "All pieces" : (await getCategoryBySlug(slug).catch(() => null))?.name ?? "Shop" };
+  return { title: slug === "all" ? "All pieces" : GROUPS[slug]?.title ?? (await getCategoryBySlug(slug).catch(() => null))?.name ?? "Shop" };
 }
 
 export async function generateStaticParams() {
-  try { return (await getCategories()).map((c) => ({ slug: c.slug })); } catch { return []; }
+  try { return [...(await getCategories()).map((c) => c.slug), ...Object.keys(GROUPS), "all"].map((slug) => ({ slug })); } catch { return []; }
 }
 
 /** Screen 4 — Category page. */
@@ -23,7 +25,11 @@ export default async function CategoryPage({ params }: Props) {
   let products;
   try {
     if (slug === "all") products = await getProducts();
-    else {
+    else if (GROUPS[slug]) {
+      const group = GROUPS[slug];
+      title = group.title;
+      products = (await getProducts()).filter((p) => p.categories.some((c) => group.categories.includes(c.slug)));
+    } else {
       const cat = await getCategoryBySlug(slug);
       if (!cat) notFound();
       title = cat.name;
@@ -31,13 +37,13 @@ export default async function CategoryPage({ params }: Props) {
     }
   } catch (e) {
     if ((e as { digest?: string }).digest?.startsWith("NEXT_")) throw e;
-    return <div className="pb-32"><PageHeader back="/shop" /><ErrorState message="This category couldn’t be loaded." /></div>;
+    return <div className="pb-16"><PageHeader back="/shop" /><ErrorState message="This category couldn’t be loaded." /></div>;
   }
 
   return (
-    <div className="pb-32 md:pt-8">
+    <div className="pb-16">
       <PageHeader back="/shop" />
-      <h1 className="px-gutter pb-5 pt-3 text-[44px] md:text-[64px]">{title}</h1>
+      <PageTitle>{title}</PageTitle>
       {products.length === 0 ? <EmptyState title="Coming soon" body="Pieces for this category are on their way." href="/shop" cta="Back to shop" /> : <CategoryBrowser products={products} />}
     </div>
   );

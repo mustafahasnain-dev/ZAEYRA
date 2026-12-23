@@ -6,13 +6,13 @@ import { HeartButton } from "./HeartButton";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   return (
-    <li className="relative">
+    <li className="z-tile relative">
       <Link href={`/product/${product.slug}`} className="block">
         <div className="aspect-[4/5] overflow-hidden">
-          <ProductImage image={product.image} name={product.name} sizes="(max-width: 768px) 45vw, (max-width: 1280px) 30vw, 22vw" priority={priority} />
+          <ProductImage className="z-im" image={product.image} name={product.name} sizes="(max-width: 768px) 45vw, (max-width: 1280px) 30vw, 22vw" priority={priority} />
         </div>
-        <h3 className="mt-3 font-serif text-[19px] leading-tight">{product.name}</h3>
-        <p className="mt-1 text-[13px] text-taupe"><Price amount={product.price} max={product.priceMax} /></p>
+        <h3 className="mt-3 font-serif text-[20px] leading-[1.2] lg:text-[24px]">{product.name}</h3>
+        <p className="mt-1 text-[14px] lg:text-[15px]"><Price amount={product.price} max={product.priceMax} /></p>
         {!product.inStock && <p className="mt-0.5 text-[12px] text-error">Sold out</p>}
       </Link>
       <HeartButton product={product} className="absolute right-0 top-0" />

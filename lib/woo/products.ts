@@ -39,6 +39,8 @@ export function mapProduct(p: WooStoreProduct): Product {
     categories: p.categories.map((c) => ({ ...c, name: decodeName(c.name) })),
     colours: colourTerms(p),
     inStock: p.is_in_stock,
+    rating: Number(p.average_rating) || 0,
+    reviewCount: p.review_count ?? 0,
     shortDescription: stripHtml(p.short_description ?? ""),
     description: stripHtml(p.description ?? ""),
   };

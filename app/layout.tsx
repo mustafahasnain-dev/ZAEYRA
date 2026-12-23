@@ -1,28 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { TabBar } from "@/components/TabBar";
-import { DesktopHeader } from "@/components/DesktopHeader";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jost = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "ZAEYRA — Leather goods", template: "%s — ZAEYRA" },
   description: "Premium European-style leather goods, made to be carried for years.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FAF7F3" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#17120E" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable}`}>
+    <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
       <body>
         <Providers>
-          <div className="relative mx-auto min-h-dvh w-full max-w-[1440px] bg-ivory">
-            <DesktopHeader />
-            <main id="main">{children}</main>
-            <TabBar />
+          <div className="relative flex min-h-dvh w-full flex-col bg-ivory">
+            <SiteHeader />
+            <main id="main" className="w-full flex-1">{children}</main>
+            <SiteFooter />
           </div>
         </Providers>
       </body>

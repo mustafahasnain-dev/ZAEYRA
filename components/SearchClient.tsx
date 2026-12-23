@@ -45,7 +45,7 @@ export function SearchClient() {
     <>
       <form role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim().length > 1) remember(q.trim()); }} className="relative px-gutter md:max-w-2xl">
         <label htmlFor="q" className="sr-only">Search the collection</label>
-        <Icon name="search" className="pointer-events-none absolute left-[calc(var(--gutter)+12px)] top-[11px] text-taupe" width={20} height={20} />
+        <Icon name="search" className="pointer-events-none absolute left-[calc(var(--gutter)+12px)] top-4 text-taupe" width={20} height={20} />
         <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search bags, wallets, belts" autoComplete="off" enterKeyHint="search" className="field pl-11" />
       </form>
 

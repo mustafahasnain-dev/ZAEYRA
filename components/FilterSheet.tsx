@@ -49,7 +49,7 @@ export function FilterSheet({ open, onClose, state, onChange, colourOptions, res
               {SORTS.map((s) => (
                 <label key={s.key} className="flex min-h-touch cursor-pointer items-center justify-between border-b border-hairline">
                   <span>{s.label}</span>
-                  <input type="radio" name="sort" checked={state.sort === s.key} onChange={() => onChange({ ...state, sort: s.key })} className="h-4 w-4 accent-burgundy" />
+                  <input type="radio" name="sort" checked={state.sort === s.key} onChange={() => onChange({ ...state, sort: s.key })} className="h-4 w-4 accent-z-accent" />
                 </label>
               ))}
             </div>
@@ -62,7 +62,7 @@ export function FilterSheet({ open, onClose, state, onChange, colourOptions, res
                 {colourOptions.map((c) => (
                   <label key={c} className="flex min-h-touch cursor-pointer items-center justify-between border-b border-hairline">
                     <span className="flex items-center gap-3"><span className="h-4 w-4 rounded-full border border-hairline" style={{ background: swatchFor(c) }} aria-hidden />{c}</span>
-                    <input type="checkbox" checked={state.colours.includes(c)} onChange={() => toggleColour(c)} className="h-4 w-4 accent-burgundy" />
+                    <input type="checkbox" checked={state.colours.includes(c)} onChange={() => toggleColour(c)} className="h-4 w-4 accent-z-accent" />
                   </label>
                 ))}
               </div>
@@ -71,7 +71,7 @@ export function FilterSheet({ open, onClose, state, onChange, colourOptions, res
 
           <label className="flex min-h-touch cursor-pointer items-center justify-between border-y border-hairline">
             <span>In stock only</span>
-            <input type="checkbox" checked={state.inStockOnly} onChange={(e) => onChange({ ...state, inStockOnly: e.target.checked })} className="h-4 w-4 accent-burgundy" />
+            <input type="checkbox" checked={state.inStockOnly} onChange={(e) => onChange({ ...state, inStockOnly: e.target.checked })} className="h-4 w-4 accent-z-accent" />
           </label>
         </div>
 

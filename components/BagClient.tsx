@@ -17,8 +17,9 @@ export function BagClient() {
   if (cart.items.length === 0) return <EmptyState title="Your bag is empty" body="Pieces you add will wait for you here." href="/shop" cta="Start shopping" />;
 
   const remaining = SITE.freeDeliveryOver - cart.subtotal;
+  const bagTotal = cart.subtotal + (remaining > 0 ? SITE.deliveryFee : 0);
   return (
-    <div className="pb-44 md:grid md:grid-cols-[1fr_380px] md:items-start md:gap-14 md:px-gutter md:pb-16">
+    <div className="pb-6 md:grid md:grid-cols-[1fr_380px] md:items-start md:gap-14 md:px-gutter md:pb-16">
       {error && <p role="alert" className="mx-gutter mb-4 border border-error px-3 py-2 text-[13px] text-error">{error}</p>}
       <ul className="px-gutter md:px-0" aria-busy={busy}>
         {cart.items.map((l) => (
@@ -39,16 +40,16 @@ export function BagClient() {
         ))}
       </ul>
 
-      <aside className="md:sticky md:top-24 md:border md:border-hairline md:p-6">
+      <aside className="md:sticky md:top-28 md:bg-stone md:p-7">
       <dl className="mx-gutter space-y-2 py-6 text-[14px] md:mx-0 md:pt-0">
         <div className="flex justify-between"><dt className="text-taupe">Subtotal</dt><dd className="tabular-nums">{formatPKR(cart.subtotal)}</dd></div>
-        <div className="flex justify-between"><dt className="text-taupe">Delivery</dt><dd>{remaining <= 0 ? "Free" : "Calculated at checkout"}</dd></div>
-        <div className="flex justify-between border-t border-hairline pt-3 text-[17px]"><dt>Total</dt><dd className="tabular-nums">{formatPKR(cart.total)}</dd></div>
+        <div className="flex justify-between"><dt className="text-taupe">Delivery</dt><dd>{remaining <= 0 ? "Free" : formatPKR(SITE.deliveryFee)}</dd></div>
+        <div className="flex justify-between border-t border-ink/20 pt-3 text-[17px]"><dt>Total</dt><dd className="tabular-nums">{formatPKR(bagTotal)}</dd></div>
       </dl>
       {remaining > 0 && <p className="mx-gutter text-[13px] text-taupe md:mx-0">Add {formatPKR(remaining)} more for free delivery.</p>}
 
-      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto max-w-[430px] border-t border-hairline bg-ivory px-gutter py-3 md:static md:mt-5 md:max-w-none md:border-0 md:px-0 md:py-0">
-        <Link href="/checkout" className="btn-primary">Checkout · {formatPKR(cart.total)}</Link>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-ivory px-gutter py-3 md:static md:mt-5 md:max-w-none md:border-0 md:bg-transparent md:px-0 md:py-0">
+        <Link href="/checkout" className="btn-primary">Checkout · {formatPKR(bagTotal)}</Link>
       </div>
       </aside>
     </div>

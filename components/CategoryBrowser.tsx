@@ -36,7 +36,7 @@ export function CategoryBrowser({ products }: { products: Product[] }) {
         </div>
         <button type="button" onClick={() => setOpen(true)} aria-label={`Sort and filter${activeCount ? `, ${activeCount} active` : ""}`} className="relative flex min-h-touch min-w-touch items-center justify-center border-l border-hairline pr-2">
           <Icon name="sliders" />
-          {activeCount > 0 && <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-burgundy" aria-hidden />}
+          {activeCount > 0 && <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-z-accent" aria-hidden />}
         </button>
       </div>
 

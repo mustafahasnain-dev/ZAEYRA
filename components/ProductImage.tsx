@@ -4,7 +4,7 @@ import type { WooImage } from "@/lib/woo/types";
 export function ImagePlaceholder({ label = "Photograph coming soon", className = "" }: { label?: string; className?: string }) {
   return (
     <div role="img" aria-label={label} className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-stone text-taupe ${className}`}>
-      <span className="font-serif text-4xl text-champagne" aria-hidden>Z</span>
+      <span className="font-serif text-4xl text-z-accentd" aria-hidden>Z</span>
       <span className="text-[11px] uppercase tracking-[0.14em]">{label}</span>
     </div>
   );
