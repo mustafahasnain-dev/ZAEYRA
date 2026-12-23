@@ -50,6 +50,14 @@ lib/auth.ts     typed account placeholder
 lib/site.ts     nav, static imagery, swatch colours
 ```
 
+## Instant updates (webhooks)
+
+After deploying, set `WC_WEBHOOK_SECRET` on the host, then in WooCommerce → Settings → Advanced → Webhooks add one webhook each for Product created, updated, deleted and restored: Status Active, Delivery URL `https://your-site.com/api/revalidate`, the same secret, API v3. Without them, changes appear within about 10 minutes.
+
+## Image speed
+
+Resized images are created on the first request and then cached for 30 days. After each deploy run `npm run warm -- https://your-site.com` so shoppers don’t wait for that first one. Uploading photos under about 300 KB to WordPress also helps.
+
 ## Screens
 
 | # | Route | Notes |

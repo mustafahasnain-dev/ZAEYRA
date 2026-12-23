@@ -6,7 +6,8 @@ const nextConfig = {
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.16.*.*"],
   images: {
     minimumCacheTTL: 60 * 60 * 24 * 30,
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF files are a little smaller but take much longer to create on the first visit.
+    formats: ["image/webp"],
     remotePatterns: [{ protocol: "https", hostname: wpHost, pathname: "/wp-content/uploads/**" }],
   },
 };

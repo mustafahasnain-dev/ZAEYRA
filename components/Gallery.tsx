@@ -14,7 +14,7 @@ export function Gallery({ images, name, focusId }: { images: WooImage[]; name: s
   useEffect(() => {
     if (!focusId || !ref.current) return;
     const i = images.findIndex((im) => im.id === focusId);
-    if (i >= 0) ref.current.scrollTo({ left: i * ref.current.clientWidth, behavior: "smooth" });
+    if (i >= 0) ref.current.scrollTo({ left: i * ref.current.clientWidth, behavior: "auto" });
   }, [focusId, images]);
 
   const go = (d: number) => { const el = ref.current; if (el) el.scrollBy({ left: d * el.clientWidth, behavior: "smooth" }); };
@@ -27,7 +27,7 @@ export function Gallery({ images, name, focusId }: { images: WooImage[]; name: s
         className="scrollx flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto bg-stone">
         {images.map((im, i) => (
           <li key={im.id} className="relative h-full w-full shrink-0 snap-center" aria-label={`Photo ${i + 1} of ${images.length}`}>
-            <Image src={im.src} alt={im.alt || `${name}, view ${i + 1}`} fill priority={i === 0} sizes="(min-width: 768px) 50vw, 430px" className="object-cover" />
+            <Image src={im.src} alt={im.alt || `${name}, view ${i + 1}`} fill priority={i === 0} loading={i === 0 ? undefined : "eager"} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
           </li>
         ))}
       </ul>

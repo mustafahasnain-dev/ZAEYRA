@@ -9,6 +9,7 @@
     "start": "next start",
     "start:lan": "next start -H 0.0.0.0",
     "lint": "next lint",
+    "warm": "node scripts/warm-images.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

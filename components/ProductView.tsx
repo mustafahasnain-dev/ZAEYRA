@@ -40,6 +40,13 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
   const colourOption = product.options.find((o) => isColour(o.name));
   const shown = match ?? (colourOption && product.variations.find((v) => v.image && v.values[colourOption.name] === selected[colourOption.name]));
 
+  // The default colour’s photo goes first, so the page opens on it without waiting or scrolling.
+  const images = useMemo(() => {
+    const colour = product.options.find((o) => isColour(o.name));
+    const first = colour && product.variations.find((v) => v.image && v.values[colour.name] === colour.terms[0]?.slug)?.image?.id;
+    return first ? [...product.images].sort((a, b) => Number(b.id === first) - Number(a.id === first)) : product.images;
+  }, [product]);
+
   const missing = product.options.find((o) => !selected[o.name]);
   const price = match ? match.price : product.price;
   const priceMax = match ? undefined : product.priceMax;
@@ -62,7 +69,7 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
 
   return (
     <div className="md:grid md:grid-cols-2 md:items-start md:gap-14 md:px-gutter md:pt-8">
-      <div className="md:sticky md:top-28"><Gallery images={product.images} name={product.name} focusId={shown?.image?.id} /></div>
+      <div className="md:sticky md:top-28"><Gallery images={images} name={product.name} focusId={shown?.image?.id} /></div>
       <div className="px-gutter pt-6 md:px-0 md:pt-0">
         <p className="text-[12px] uppercase tracking-[0.24em] text-z-accent">{product.categories[0]?.name}</p>
         <h1 className="mt-2 text-[40px] md:text-[56px]">{product.name}</h1>
