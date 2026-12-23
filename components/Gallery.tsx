@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import type { WooImage } from "@/lib/woo/types";
 import { ImagePlaceholder } from "./ProductImage";
 import { Icon } from "./Icons";
+import { PhotoPreview } from "./PhotoPreview";
+import { GALLERY_SIZES } from "./PreloadLink";
 
 /** Swipeable gallery (CSS scroll-snap) with a 1/n counter. `focusId` scrolls to a given image id. */
 export function Gallery({ images, name, focusId }: { images: WooImage[]; name: string; focusId?: number | null }) {
@@ -26,8 +28,9 @@ export function Gallery({ images, name, focusId }: { images: WooImage[]; name: s
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         className="scrollx flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto bg-stone">
         {images.map((im, i) => (
-          <li key={im.id} className="relative h-full w-full shrink-0 snap-center" aria-label={`Photo ${i + 1} of ${images.length}`}>
-            <Image src={im.src} alt={im.alt || `${name}, view ${i + 1}`} fill priority={i === 0} loading={i === 0 ? undefined : "eager"} sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+          <li key={im.id} className="relative h-full w-full shrink-0 snap-center overflow-hidden" aria-label={`Photo ${i + 1} of ${images.length}`}>
+            <PhotoPreview src={im.src} />
+            <Image src={im.src} alt={im.alt || `${name}, view ${i + 1}`} fill priority={i === 0} loading={i === 0 ? undefined : "eager"} sizes={GALLERY_SIZES} className="object-cover" />
           </li>
         ))}
       </ul>

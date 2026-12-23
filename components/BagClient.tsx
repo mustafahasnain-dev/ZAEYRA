@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCart } from "./Providers";
+import { isPending, useCart } from "./Providers";
 import { Quantity } from "./Quantity";
 import { ProductImage } from "./ProductImage";
 import { EmptyState, ErrorState } from "./States";
@@ -32,8 +32,8 @@ export function BagClient() {
               </div>
               {l.meta.length > 0 && <p className="mt-1 text-[13px] text-taupe">{l.meta.map((m) => `${m.name}: ${m.value}`).join(" · ")}</p>}
               <div className="mt-auto flex items-center justify-between pt-3">
-                <Quantity value={l.quantity} disabled={busy} label={`Quantity for ${l.name}`} onChange={(n) => void setQuantity(l.key, n)} />
-                <button type="button" disabled={busy} onClick={() => void remove(l.key)} aria-label={`Remove ${l.name} from bag`} className="min-h-touch px-2 text-[13px] text-taupe underline underline-offset-4">Remove</button>
+                <Quantity value={l.quantity} disabled={isPending(l)} label={`Quantity for ${l.name}`} onChange={(n) => void setQuantity(l.key, n)} />
+                <button type="button" disabled={isPending(l)} onClick={() => void remove(l.key)} aria-label={`Remove ${l.name} from bag`} className="min-h-touch px-2 text-[13px] text-taupe underline underline-offset-4">Remove</button>
               </div>
             </div>
           </li>

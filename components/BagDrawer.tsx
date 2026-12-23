@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCart } from "./Providers";
+import { isPending, useCart } from "./Providers";
 import { Overlay } from "./Overlay";
 import { Icon } from "./Icons";
 import { ProductImage } from "./ProductImage";
@@ -45,7 +45,7 @@ export function BagDrawer() {
                   <p className="mt-0.5 text-[13px] text-z-muted">{[...l.meta.map((m) => m.value), `Qty ${l.quantity}`].join(" · ")}</p>
                   <p className="mt-1.5 text-[14px] tabular-nums">{formatPKR(l.lineTotal)}</p>
                 </div>
-                <button type="button" disabled={busy} onClick={() => void remove(l.key)} aria-label={`Remove ${l.name}`} className="h-11 self-start text-[13px] text-z-muted underline disabled:opacity-40">Remove</button>
+                <button type="button" disabled={isPending(l)} onClick={() => void remove(l.key)} aria-label={`Remove ${l.name}`} className="h-11 self-start text-[13px] text-z-muted underline disabled:opacity-40">Remove</button>
               </li>
             ))}
           </ul>

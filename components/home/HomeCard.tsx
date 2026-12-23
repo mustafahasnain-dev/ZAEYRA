@@ -10,13 +10,14 @@ import { toSaved } from "../HeartButton";
 import { Icon } from "../Icons";
 import { Price } from "../Price";
 import { ImagePlaceholder } from "../ProductImage";
+import { PhotoPreview } from "../PhotoPreview";
+import { PreloadLink } from "../PreloadLink";
 import { Stars } from "./Parts";
 
 /** "New in" card: swipe (phone) or hover (desktop) for the second photo, colour dots, save and quick add. */
 export function HomeCard({ product, isNew }: { product: ProductDetail; isNew: boolean }) {
   const { add, setBagOpen } = useCart();
   const { has, toggle } = useWishlist();
-  const [adding, setAdding] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const colour = product.options.find((o) => /colou?r/i.test(o.name));
@@ -37,17 +38,18 @@ export function HomeCard({ product, isNew }: { product: ProductDetail; isNew: bo
 
   async function quickAdd() {
     if (!addId) return;
-    setAdding(true); setFailed(false);
-    const ok = await add(addId, 1);
-    setAdding(false);
-    if (ok) setBagOpen(true); else setFailed(true);
+    setFailed(false);
+    const meta = colour ? [{ name: colour.name, value: colourName }] : [];
+    const done = add(addId, 1, { name: product.name, slug: product.slug, unitPrice: price, image: main, meta });
+    setBagOpen(true);
+    if (!(await done)) setFailed(true);
   }
 
   const actionClass = "z-qa absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-z-bg text-z-ink disabled:opacity-60 lg:inset-x-0 lg:bottom-0 lg:h-[52px] lg:w-full lg:rounded-none";
-  const actionText = needsChoice ? "Choose options" : canAdd ? (adding ? "Adding…" : "Quick add") : "View piece";
+  const actionText = needsChoice ? "Choose options" : canAdd ? "Quick add" : "View piece";
   const inner = (
     <>
-      <Icon name={canAdd ? "plus" : "back"} width={20} height={20} className={`lg:hidden ${canAdd ? "" : "rotate-180"} ${adding ? "animate-pulse" : ""}`} />
+      <Icon name={canAdd ? "plus" : "back"} width={20} height={20} className={`lg:hidden ${canAdd ? "" : "rotate-180"}`} />
       <span className="hidden text-[13px] uppercase tracking-[0.2em] lg:inline">{actionText}</span>
     </>
   );
@@ -55,18 +57,19 @@ export function HomeCard({ product, isNew }: { product: ProductDetail; isNew: bo
   return (
     <li className="z-card z-tile">
       <div className="relative overflow-hidden bg-z-alt">
-        <Link href={href} aria-label={product.name} className="z-snap relative aspect-[4/5]">
+        <PreloadLink href={href} photos={[main?.src, product.image?.src]} aria-label={product.name} className="z-snap relative aspect-[4/5]">
           <span className="relative h-full w-full flex-none snap-start overflow-hidden">
+            {main && <PhotoPreview src={main.src} />}
             {main ? <Image key={main.id} src={main.src} alt={`${product.name} in ${colourName || "leather"}`} fill sizes="(min-width: 1024px) 300px, 50vw" className="z-im object-cover" /> : <ImagePlaceholder />}
           </span>
           {second && <span className="z-alt relative h-full w-full flex-none snap-start lg:absolute lg:inset-0"><Image src={second.src} alt="" fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" /></span>}
-        </Link>
+        </PreloadLink>
         {isNew && <span className="pointer-events-none absolute left-2 top-2.5 bg-z-bg px-2 py-[5px] text-[10px] uppercase leading-none tracking-[0.18em] lg:left-3 lg:top-3.5 lg:px-2.5 lg:py-1.5">New</span>}
         <button type="button" aria-pressed={saved} aria-label={saved ? `Remove ${product.name} from saved` : `Save ${product.name}`} onClick={() => toggle(toSaved(product))} className={`z-pop absolute right-0 top-0 flex h-11 w-11 items-center justify-center lg:right-1 lg:top-1 ${saved ? "text-z-accent" : "text-z-ink"}`}>
           <Icon name={saved ? "heart-fill" : "heart"} />
         </button>
         {canAdd
-          ? <button type="button" disabled={adding} onClick={() => void quickAdd()} aria-label={`Add ${product.name} to bag`} className={actionClass}>{inner}</button>
+          ? <button type="button" onClick={() => void quickAdd()} aria-label={`Add ${product.name} to bag`} className={actionClass}>{inner}</button>
           : <Link href={href} aria-label={`${actionText}: ${product.name}`} className={actionClass}>{inner}</Link>}
       </div>
 

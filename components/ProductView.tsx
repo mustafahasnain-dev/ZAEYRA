@@ -15,7 +15,6 @@ const isColour = (n: string) => /colou?r/i.test(n);
 /** Client part of Screen 5: gallery, variant selection, quantity and the sticky bottom bar. Static sections arrive as children. */
 export function ProductView({ product, children }: { product: ProductDetail; children: React.ReactNode }) {
   const { add, setBagOpen } = useCart();
-  const [adding, setAdding] = useState(false);
   const [selected, setSelected] = useState<Record<string, string>>(() => {
     const first: Record<string, string> = {};
     const colour = product.options.find((o) => isColour(o.name));
@@ -59,12 +58,11 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
 
   async function addToBag() {
     if (!targetId || !purchasable) return;
-    setStatus(null);
-    setAdding(true);
-    const ok = await add(targetId, qty);
-    setAdding(false);
-    if (ok) setBagOpen(true);
-    setStatus(ok ? { kind: "ok", text: "Added to your bag." } : { kind: "err", text: "We couldn’t add this to your bag. Please try again." });
+    const meta = product.options.map((o) => ({ name: o.name, value: o.terms.find((t) => t.slug === selected[o.name])?.name ?? "" }));
+    const done = add(targetId, qty, { name: product.name, slug: product.slug, unitPrice: price, image: match?.image ?? product.image, meta });
+    setBagOpen(true);
+    setStatus({ kind: "ok", text: "Added to your bag." });
+    if (!(await done)) setStatus({ kind: "err", text: "We couldn’t add this to your bag. Please try again." });
   }
 
   return (
@@ -118,7 +116,7 @@ export function ProductView({ product, children }: { product: ProductDetail; chi
         </p>
         <div className="grid grid-cols-[auto_1fr] items-center gap-3">
           <HeartButton product={product} showLabel className="min-h-[52px] border border-ink px-4" />
-          <button type="button" className="btn-primary" disabled={!purchasable || adding} onClick={addToBag}>{adding ? "Adding…" : label}</button>
+          <button type="button" className="btn-primary" disabled={!purchasable} onClick={addToBag}>{label}</button>
         </div>
       </div>
       </div>
