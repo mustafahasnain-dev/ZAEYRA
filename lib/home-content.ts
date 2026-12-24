@@ -43,11 +43,11 @@ export const HOME = {
   announcement: "Free delivery over PKR 15,000 · Complimentary repairs",
   /** Set a Photo (e.g. { src: "/images/hero.jpg", alt: "…" }) to replace the product photo used in each slot. */
   photos: {
-    hero: null as Photo | null,
-    bags: null as Photo | null,
-    wallets: null as Photo | null,
+    hero: { src: "/hero.webp", alt: "Tan full-grain leather tote, close view of the stitching" } as Photo | null,
+    bags: { src: "/briefcase-in-use.webp", alt: "Woman leaving an office building with a cognac ZAEYRA briefcase" } as Photo | null,
+    wallets: { src: "/bifold-front.webp", alt: "Tan ZAEYRA leather bifold wallet" } as Photo | null,
     belts: null as Photo | null,
-    travel: null as Photo | null,
+    travel: { src: "/laptop-bag-in-use.webp", alt: "Man walking through an office with an espresso ZAEYRA laptop bag" } as Photo | null,
     smallGoods: null as Photo | null,
     craft: null as Photo | null,
   },
