@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { STORE_API, WooError } from "./client";
+import { STORE_API, WooError, mediaUrl } from "./client";
 import { stripHtml } from "../format";
 import { STORE_CURRENCY, isPaymentMethod, type CheckoutDetails, type PaymentMethod } from "../checkout";
 import type { Cart, CartLine, DeliveryRate } from "./types";
@@ -46,7 +46,7 @@ function mapCart(raw: RawCart): Cart {
     quantity: i.quantity,
     unitPrice: rupees(i.prices.price, i.prices.currency_minor_unit ?? unit),
     lineTotal: rupees(i.totals.line_subtotal, i.totals.currency_minor_unit ?? unit),
-    image: i.images[0] ? { id: i.images[0].id, src: i.images[0].src, thumbnail: i.images[0].thumbnail, alt: `${stripHtml(i.name)}, ZAEYRA leather` } : null,
+    image: i.images[0] ? { id: i.images[0].id, src: mediaUrl(i.images[0].src), thumbnail: mediaUrl(i.images[0].thumbnail), alt: `${stripHtml(i.name)}, ZAEYRA leather` } : null,
     meta: i.variation.map((v) => ({ name: v.attribute, value: v.value })),
   }));
   // The site shows PKR. If WooCommerce is set to another currency, an order would record the wrong amount, so offer no payment.

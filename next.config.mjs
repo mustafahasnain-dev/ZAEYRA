@@ -1,4 +1,4 @@
-const wpHost = new URL(process.env.WP_URL || "https://leading-lightskyblue-hawk-74.hostingersite.com").hostname;
+const wpHost = new URL(process.env.WP_URL || "https://dash.zaeyra.com").hostname;
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

@@ -1,9 +1,13 @@
 import "server-only";
+import "./trust";
 
-export const WP_URL = (process.env.WP_URL ?? "https://leading-lightskyblue-hawk-74.hostingersite.com").replace(/\/$/, "");
+export const WP_URL = (process.env.WP_URL ?? "https://dash.zaeyra.com").replace(/\/$/, "");
 export const STORE_API = `${WP_URL}/wp-json/wc/store/v1`;
 export const WC_API = `${WP_URL}/wp-json/wc/v3`;
 export const WP_API = `${WP_URL}/wp-json/wp/v2`;
+
+/** WordPress upload addresses become same-site ones (see app/wp-media). */
+export const mediaUrl = (src: string) => src.startsWith(`${WP_URL}/wp-content/uploads/`) ? `/wp-media/${src.slice(`${WP_URL}/wp-content/uploads/`.length)}` : src;
 
 export class WooError extends Error {
   constructor(message: string, public status: number) {

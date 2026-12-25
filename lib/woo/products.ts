@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { STORE_API, publicGet, wcAdminGet } from "./client";
+import { STORE_API, publicGet, wcAdminGet, mediaUrl } from "./client";
 import { stripHtml } from "../format";
 import type {
   Category, Product, WooImage, ProductDetail, VariantOption, Variation, WooStoreCategory, WooStoreProduct,
@@ -9,7 +9,7 @@ import type {
 const decodeName = (s: string) => stripHtml(s);
 
 /** Drop srcset blobs so RSC payloads stay small; give every image a descriptive alt. */
-const slim = (i: WooImage | undefined, name: string): WooImage | null => i ? { id: i.id, src: i.src, thumbnail: i.thumbnail, alt: i.alt && !/^zr-/i.test(i.alt) ? i.alt : name } : null;
+const slim = (i: WooImage | undefined, name: string): WooImage | null => i ? { id: i.id, src: mediaUrl(i.src), thumbnail: mediaUrl(i.thumbnail), alt: i.alt && !/^zr-/i.test(i.alt) ? i.alt : name } : null;
 
 /** Store API prices are minor units; the backend currency symbol is ignored, we always show PKR. */
 function toRupees(minor: string | undefined, unit: number): number {
