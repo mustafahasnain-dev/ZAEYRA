@@ -2,6 +2,8 @@ const wpHost = new URL(process.env.WP_URL || "https://dash.zaeyra.com").hostname
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Moving between pages reuses a copy for at most 30 seconds (the default is 5 minutes), so price changes show.
+  experimental: { staleTimes: { static: 30 } },
   // Lets a phone on the same Wi-Fi load dev assets from your PC.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.16.*.*"],
   images: {

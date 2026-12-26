@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { GROUPS } from "@/lib/home-content";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +20,10 @@ export async function POST(req: Request) {
 
   revalidateTag("woo");
   revalidatePath("/", "layout");
+  // Rebuild the main pages now, so the next shopper gets the new version rather than the old saved one.
+  const slug = /"slug":"([a-z0-9%_-]+)"/.exec(body)?.[1];
+  const paths = ["/", "/shop", "/shop/all", ...Object.keys(GROUPS).map((g) => `/shop/${g}`), "/shop/belts", ...(slug ? [`/product/${slug}`] : [])];
+  const origin = new URL(req.url).origin;
+  after(async () => { await Promise.allSettled(paths.map((p) => fetch(origin + p, { cache: "no-store", signal: AbortSignal.timeout(30000) }).then((r) => r.arrayBuffer()))); });
   return NextResponse.json({ ok: true, revalidated: true });
 }
