@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -7,14 +8,27 @@ import { useCart, useUi } from "./Providers";
 import { Icon } from "./Icons";
 import { SearchResults } from "./SearchResults";
 
-/** The circle at the far left: opens the story viewer, or goes home when there are no stories. */
-function Mark({ hasReels }: { hasReels: boolean }) {
+/**
+ * The circle at the far left. With reels it shows a piece's photo, a play sign and a "Shop reels" tag,
+ * so shoppers can tell there is something to watch; without them it is the Z mark that goes home.
+ */
+function Mark({ reelCover }: { reelCover: string | null | undefined }) {
   const { setPanel } = useUi();
-  const face = <span className="flex h-full w-full items-center justify-center rounded-full bg-[#f3eee6] font-serif text-[22px] font-semibold leading-none text-z-accent">Z</span>;
   const cls = "ring-spin h-10 w-10";
-  return hasReels
-    ? <button type="button" aria-haspopup="dialog" aria-label="Watch ZAEYRA stories" className={cls} onClick={() => setPanel("reels")}>{face}</button>
-    : <Link href="/" aria-label="ZAEYRA home" className={cls}>{face}</Link>;
+  const face = "relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#f3eee6] text-z-accent";
+  // `undefined` means there are no reels; `null` means there are reels but no photo for the first one.
+  if (reelCover === undefined) return <Link href="/" aria-label="ZAEYRA home" className={cls}><span className={`${face} font-serif text-[22px] font-semibold leading-none`}>Z</span></Link>;
+  return (
+    <button type="button" aria-haspopup="dialog" aria-label="Watch and shop reels" onClick={() => setPanel("reels")} className="relative flex-none">
+      <span className={cls}>
+        <span className={face}>
+          {reelCover && <><Image src={reelCover} alt="" fill sizes="40px" className="object-cover" /><span className="absolute inset-0 bg-black/30" /></>}
+          <Icon name="play" width={18} height={18} className={`relative ${reelCover ? "text-white" : ""}`} />
+        </span>
+      </span>
+      <span aria-hidden className="absolute -bottom-[9px] left-1/2 z-[3] -translate-x-1/2 whitespace-nowrap rounded-full bg-z-accent px-1.5 py-[3px] text-[9px] font-semibold leading-none text-white shadow-[0_2px_6px_rgba(15,11,8,.3)]">Shop reels</span>
+    </button>
+  );
 }
 
 /** Desktop search that grows out of its icon. */
@@ -51,7 +65,7 @@ function InlineSearch({ circle }: { circle: string }) {
  * Floating header. Over the hero it is a glass bar with the wordmark in the middle; once the page moves the bar
  * melts away, each icon gets its own glass circle and the wordmark slides to the left.
  */
-export function SiteHeader({ hasReels }: { hasReels: boolean }) {
+export function SiteHeader({ reelCover }: { reelCover: string | null | undefined }) {
   const path = usePathname();
   const { cart, setBagOpen } = useCart();
   const { panel, setPanel, setQuick } = useUi();
@@ -80,7 +94,7 @@ export function SiteHeader({ hasReels }: { hasReels: boolean }) {
         <span aria-hidden className={`glass absolute inset-0 rounded-[25px] !bg-[#17120e]/45 transition-opacity duration-300 max-lg:hidden ${overHero ? "opacity-100" : "opacity-0"}`} />
         <div className="relative flex h-full items-center justify-between px-2 lg:px-5 [&>*]:pointer-events-auto">
           <div className="flex items-center gap-2">
-            <Mark hasReels={hasReels} />
+            <Mark reelCover={reelCover} />
             <button type="button" aria-haspopup="dialog" aria-expanded={menu} aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setPanel(menu ? null : "menu")} className={`${circle} max-lg:!hidden`}><Icon name={menu ? "close" : "chevron"} width={menu ? 18 : 26} height={menu ? 18 : 26} /></button>
           </div>
           <Link href="/" aria-label="ZAEYRA home" className={`absolute top-1/2 -translate-y-1/2 font-serif text-[23px] font-medium leading-none tracking-[0.2em] transition-[left,transform,color] duration-[450ms] ease-[cubic-bezier(.16,1,.3,1)] max-lg:left-[60px] lg:text-[30px] ${wordmark} ${scrolled ? "lg:left-[116px]" : "lg:left-1/2 lg:-translate-x-1/2"}`}>ZAEYRA</Link>

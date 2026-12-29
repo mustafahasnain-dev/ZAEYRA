@@ -72,7 +72,7 @@ export const HOME = {
     { href: "/shop/travel", title: "Shop travel", photo: { src: "/laptop-bag-in-use.webp", alt: "Man carrying an espresso shoulder bag" } },
     { href: "/shop/wallets", title: "Shop wallets", photo: { src: "/bifold-front.webp", alt: "Tan bifold wallet" } },
   ] as HomeCardLink[],
-  /** Stories behind the Z mark in the header. Without a video the piece's photograph is shown. */
+  /** Stories behind the "Shop reels" button in the header. Without a video the piece's photograph is shown. */
   reels: [
     { title: null, video: null, poster: null, productSlug: "mercer-tote" },
     { title: null, video: null, poster: null, productSlug: "harrow-bifold-wallet" },

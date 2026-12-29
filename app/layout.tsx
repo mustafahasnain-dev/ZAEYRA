@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <Providers>
           <div className="relative flex min-h-dvh w-full flex-col bg-ivory">
-            <SiteHeader hasReels={reels.length > 0} />
+            <SiteHeader reelCover={reels[0]?.image} />
             <main id="main" className="w-full flex-1">{children}</main>
             <SiteFooter />
             <BottomBar />
