@@ -107,11 +107,11 @@ export function CheckoutClient() {
   return (
     <form onSubmit={submit} noValidate className="px-gutter pb-52 md:mx-auto md:max-w-xl md:pb-16">
       {!methods.length && <p role="status" className="mb-6 border border-error p-3 text-[14px] text-error">{PAYMENT_ERROR}</p>}
-      <fieldset disabled={placing}><legend className="font-serif text-[26px]">Contact</legend>
+      <fieldset disabled={placing}><legend className="font-sans text-[18px] font-medium">Contact</legend>
         <Field error={errors.email} name="email" label="Email" type="email" autoComplete="email" />
         <Field error={errors.phone} name="phone" label="Phone" type="tel" autoComplete="tel" />
       </fieldset>
-      <fieldset disabled={placing} className="mt-9"><legend className="font-serif text-[26px]">Delivery address</legend>
+      <fieldset disabled={placing} className="mt-9"><legend className="font-sans text-[18px] font-medium">Delivery address</legend>
         <Field error={errors.firstName} name="firstName" label="First name" autoComplete="given-name" />
         <Field error={errors.lastName} name="lastName" label="Last name" autoComplete="family-name" />
         <Field error={errors.line1} name="line1" label="Address" autoComplete="street-address" />
@@ -130,7 +130,7 @@ export function CheckoutClient() {
       </fieldset>
 
       {cart.needsDelivery && (
-        <fieldset disabled={locked} className="mt-9" aria-busy={quoting}><legend className="font-serif text-[26px]">Delivery method</legend>
+        <fieldset disabled={locked} className="mt-9" aria-busy={quoting}><legend className="font-sans text-[18px] font-medium">Delivery method</legend>
           {!province && <p className="mt-2 text-taupe">Choose your province to see delivery options.</p>}
           {quoting && <p role="status" className="mt-2 text-taupe">Checking delivery options…</p>}
           {undeliverable && <p className="mt-2 text-error">We don’t deliver to this province yet.</p>}
@@ -141,13 +141,13 @@ export function CheckoutClient() {
       )}
 
       {methods.length > 0 && (
-        <fieldset disabled={placing} className="mt-9"><legend className="font-serif text-[26px]">Payment</legend>
+        <fieldset disabled={placing} className="mt-9"><legend className="font-sans text-[18px] font-medium">Payment</legend>
           {methods.map((m) => <Radio key={m} group="payment" checked={chosen === m} onSelect={() => setPayment(m)} title={PAYMENT_LABELS[m].title} note={PAYMENT_LABELS[m].note} />)}
         </fieldset>
       )}
 
       <section aria-labelledby="summary" className="mt-9 bg-stone p-5">
-        <h2 id="summary" className="text-[26px]">Your order</h2>
+        <h2 id="summary" className="font-sans text-[18px] font-medium">Your order</h2>
         <ul className="mt-2">
           {cart.items.map((l) => <li key={l.key} className="flex justify-between gap-4 py-1.5 text-[14px]"><span>{l.name} × {l.quantity}{l.meta.length > 0 && <span className="block text-[13px] text-taupe">{l.meta.map((m) => m.value).join(", ")}</span>}</span><span className="tabular-nums">{formatPKR(l.lineTotal)}</span></li>)}
         </ul>

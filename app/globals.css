@@ -18,7 +18,7 @@
 
 @layer base {
   html { background: rgb(var(--ivory)); -webkit-text-size-adjust: 100%; }
-  body { background: rgb(var(--ivory)); color: rgb(var(--ink)); font-family: var(--font-jost), system-ui, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body { background: rgb(var(--ivory)); color: rgb(var(--ink)); font-family: var(--font-sans), system-ui, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-cormorant), Georgia, serif; font-weight: 400; letter-spacing: 0; line-height: 1.08; }
   button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid #9a5b2e; outline-offset: 2px; }
@@ -26,54 +26,79 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex min-h-[52px] w-full items-center justify-center px-6 text-center text-[13px] font-medium uppercase tracking-[0.2em]; transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .2s; }
-  .btn:hover { transform: translateY(-2px); }
+  .btn { @apply inline-flex min-h-[50px] w-full items-center justify-center rounded-full px-6 text-center text-[14px] font-medium; transition: transform .2s, opacity .2s; }
+  .btn:hover { opacity: .88; }
   .btn:active { transform: scale(.98); }
   .btn:disabled { @apply cursor-not-allowed opacity-40; transform: none; }
-  .btn-primary, .btn-ink { @apply btn bg-z-dark text-ivory; }
+  .btn-primary, .btn-ink { @apply btn bg-z-accent text-white; }
   .btn-outline { @apply btn border border-ink font-normal text-ink; }
-  .field { @apply min-h-[52px] w-full rounded-none border border-ink bg-ivory px-4 text-[16px] text-ink placeholder:text-taupe; }
-  .chip { @apply inline-flex min-h-touch shrink-0 items-center border border-ink px-5 text-[14px] tracking-[0.06em] text-ink; }
+  .field { @apply min-h-[52px] w-full rounded-2xl border border-ink/30 bg-ivory px-4 text-[16px] text-ink placeholder:text-taupe; }
+  .chip { @apply inline-flex min-h-touch shrink-0 items-center rounded-full border border-ink/30 px-5 text-[14px] text-ink; }
   .chip[aria-pressed="true"], .chip[aria-current="true"] { @apply border-ink bg-ink text-ivory; }
   .scrollx { scrollbar-width: none; -ms-overflow-style: none; }
   .scrollx::-webkit-scrollbar { display: none; }
 }
 
-/* ---------- Homepage, header and footer (from the ZAEYRA homepage design) ---------- */
+/* ---------- Storefront look: glass, veils, panels and motion ---------- */
 html { scroll-behavior: smooth; }
-main:not(:has(.z-home)) { max-width: 1320px; margin-inline: auto; }
-.z [id] { scroll-margin-top: 100px; }
-.z-btn { display: inline-flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; transition: transform .35s cubic-bezier(.2,.7,.2,1), letter-spacing .35s; }
-.z-btn:hover { transform: translateY(-2px); letter-spacing: .24em; }
-.z-btn:active { transform: scale(.98); }
-.z-nl { position: relative; display: flex; align-items: center; height: 44px; }
-.z-nl::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
-.z-nl:hover::after, .z-nl[aria-current]::after { transform: scaleX(1); }
-.z-pop { transition: transform .25s; }
-.z-pop:active { transform: scale(.88); }
-.z-kb { animation: z-kb 26s ease-in-out infinite alternate; }
-.z-up { animation: z-up 1.1s cubic-bezier(.2,.7,.2,1) both; }
-.z-mq { display: flex; width: max-content; animation: z-mq 34s linear infinite; }
-@keyframes z-kb { to { transform: scale(1.08); } }
-@keyframes z-up { from { opacity: 0; transform: translateY(20px); } }
-@keyframes z-mq { to { transform: translateX(-50%); } }
-.z-im { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
-.z-arr { display: inline-block; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: #9a5b2e; border-radius: 4px; }
+/* The header floats, so pages without a hero start below it. */
+main:not(:has(.z-home)) { padding-top: 84px; }
+main:not(:has(.z-home, .z-wide)) { max-width: 1320px; margin-inline: auto; }
+[id] { scroll-margin-top: 100px; }
+
+.glass { color: #fff; background: rgb(116 98 80 / .62); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 1px -1px rgb(255 255 255 / .35), inset -1px 1px rgb(255 255 255 / .4), inset 0 0 20px 6px rgb(40 26 16 / .18); }
+.pill { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #9a5b2e; color: #fff; font-weight: 500; letter-spacing: -.02em; transition: opacity .2s, transform .2s; }
+.pill:hover { opacity: .85; }
+.pill:disabled { opacity: .5; cursor: not-allowed; }
+.nudge { transition: transform .2s, opacity .2s; }
+.nudge:hover, .group:hover .nudge { transform: translateX(4px); opacity: .85; }
+.round { display: flex; flex: none; align-items: center; justify-content: center; border-radius: 999px; transition: transform .2s; }
+.round:hover { transform: scale(1.08); }
+
+/* Ring around the Z mark and the chat button */
+.ring-spin { position: relative; display: block; flex: none; border-radius: 999px; padding: 2px; overflow: hidden; }
+.ring-spin::before { content: ""; position: absolute; inset: -20%; background: conic-gradient(#9a5b2e, #ede5d8 35%, #9a5b2e 65%, #17120e); animation: z-spin 3s linear infinite; }
+.ring-spin > * { position: relative; }
+
+/* Scroll reveal */
+.rv-off { opacity: .01; transform: translateY(20px); }
+.rv-in { animation: z-rise .6s cubic-bezier(0,0,.3,1) backwards; animation-delay: calc(var(--i, 0) * 75ms); }
+
+/* Pictures sit under a light veil that lifts on hover */
+@media (hover: hover) and (pointer: fine) and (min-width: 750px) {
+  .veil::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgb(243 238 230 / .42); pointer-events: none; transition: opacity .35s; }
+  .veil-host:hover .veil::after, .veil-host:focus-within .veil::after { opacity: 0; }
+  .show-hover { opacity: 0; transition: opacity .2s, transform .25s, background-color .2s; }
+  .veil-host:hover .show-hover, .show-hover:focus-visible { opacity: 1; }
+}
+
+/* Panels: .ov is the layer; data-on flips once it has mounted and back before it leaves */
+.ov-dim { opacity: 0; transition: opacity .25s; }
+.ov-right { transform: translateX(100%); transition: transform .3s cubic-bezier(.16,1,.3,1); }
+.ov-pop { opacity: 0; transform: translateY(16px); transition: opacity .2s, transform .25s cubic-bezier(.16,1,.3,1); }
+.ov-wipe { clip-path: inset(0 0 100%); transition: clip-path .5s cubic-bezier(.16,1,.3,1); }
+.ov[data-on="true"] .ov-wipe { clip-path: inset(0); transition-duration: 1s; }
+.ov[data-on="true"] .ov-dim, .ov[data-on="true"] .ov-pop { opacity: 1; }
+.ov[data-on="true"] .ov-right, .ov[data-on="true"] .ov-pop { transform: none; }
+
+/* Accordions open smoothly where the browser supports it */
+:root { interpolate-size: allow-keywords; }
+details.acc::details-content { block-size: 0; overflow: clip; transition: block-size .3s ease, content-visibility .3s allow-discrete; }
+details.acc[open]::details-content { block-size: auto; }
+
+.z-spin3d { animation: z-spin3d 9s linear infinite; }
+.z-kb { animation: z-kb 14s ease-in-out infinite alternate; }
 .z-snap { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.z-snap::-webkit-scrollbar { display: none; }
-@media (hover: hover) {
-  .z-tile:hover .z-im { transform: scale(1.05); }
-  .z-arr { transform: translateX(-8px); opacity: 0; transition: all .5s; }
-  .z-tile:hover .z-arr, .z-tile:focus-visible .z-arr { transform: none; opacity: 1; }
-}
-@media (min-width: 1024px) and (hover: hover) {
-  .z-alt { opacity: 0; transition: opacity .7s; }
-  .z-card:hover .z-alt { opacity: 1; }
-  .z-qa { transform: translateY(101%); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-  .z-card:hover .z-qa, .z-card:focus-within .z-qa { transform: none; }
-}
+.z-snap::-webkit-scrollbar, .no-bar::-webkit-scrollbar { display: none; }
+@keyframes z-rise { from { opacity: .01; transform: translateY(20px); } }
+@keyframes z-spin { to { transform: rotate(1turn); } }
+@keyframes z-spin3d { to { transform: rotateY(1turn); } }
+@keyframes z-fill { from { transform: scaleX(0); } }
+@keyframes z-kb { to { transform: scale(1.14); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .z-kb, .z-up, .z-mq { animation: none; }
-  .btn, .z-btn, .z-pop, .z-im, .z-arr, .z-alt, .z-qa, .z-nl::after { transition: none; }
+  .rv-in, .z-kb, .z-spin3d, .ring-spin::before { animation: none; }
+  .ov-dim, .ov-right, .ov-pop, .ov-wipe, .btn, .pill, .round, .nudge { transition-duration: .01ms !important; }
 }

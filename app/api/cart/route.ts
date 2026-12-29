@@ -8,7 +8,7 @@ function fail(e: unknown) {
   // A short technical code only (e.g. ETIMEDOUT), so connection problems can be diagnosed on the live site.
   const cause = (e as { cause?: { code?: string } })?.cause?.code ?? (e instanceof Error && e.name === "TimeoutError" ? "TIMEOUT" : undefined);
   console.error("cart request failed", message, cause ?? "");
-  return NextResponse.json({ error: message, cause, node: process.versions.node }, { status: 502 });
+  return NextResponse.json({ error: message, cause }, { status: 502 });
 }
 
 export async function GET() {

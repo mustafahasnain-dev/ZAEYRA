@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCategories, getCategoryBySlug, getProducts } from "@/lib/woo";
 import { GROUPS } from "@/lib/home-content";
-import { PageHeader } from "@/components/PageHeader";
 import { CategoryBrowser } from "@/components/CategoryBrowser";
-import { EmptyState, ErrorState } from "@/components/States";
-import { PageTitle } from "@/components/PageTitle";
+import { ErrorState } from "@/components/States";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,14 +35,11 @@ export default async function CategoryPage({ params }: Props) {
     }
   } catch (e) {
     if ((e as { digest?: string }).digest?.startsWith("NEXT_")) throw e;
-    return <div className="pb-16"><PageHeader back="/shop" /><ErrorState message="This category couldn’t be loaded." /></div>;
+    return <div className="pb-16"><ErrorState message="This category couldn’t be loaded." /></div>;
   }
 
-  return (
-    <div className="pb-16">
-      <PageHeader back="/shop" />
-      <PageTitle>{title}</PageTitle>
-      {products.length === 0 ? <EmptyState title="Coming soon" body="Pieces for this category are on their way." href="/shop" cta="Back to shop" /> : <CategoryBrowser products={products} />}
-    </div>
-  );
+  const collections = [{ slug: "all", title: "Shop all" }, { slug: "bags", title: "Bags" }, { slug: "wallets", title: "Wallets" }, { slug: "belts", title: "Belts" }, { slug: "small-goods", title: "Small goods" }, { slug: "travel", title: "Travel" }, { slug: "gifts", title: "Gifts" }];
+  // A single WooCommerce category that is not in the list still gets its own chip.
+  if (!collections.some((c) => c.slug === slug)) collections.push({ slug, title });
+  return <CategoryBrowser key={slug} title={title} products={products} collections={collections} current={slug} />;
 }

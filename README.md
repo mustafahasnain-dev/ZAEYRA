@@ -2,7 +2,7 @@
 
 Mobile-first storefront for ZAEYRA (premium leather goods). Next.js 15 (App Router), TypeScript, Tailwind CSS 3. Product data comes from WordPress + WooCommerce.
 
-Designed for a 390 x 844 px phone first. On md (768 px) and up it becomes a responsive desktop layout: top navigation bar instead of the tab bar, 3 to 4 column grids, two-column product page and bag, side-panel filters.
+Designed for a 390 x 844 px phone first, with a floating glass tab bar at the bottom. On desktop (1024 px and up) it has a glass header that settles into round buttons on scroll, 4-column grids and a three-column product page.
 
 ## Setup
 
@@ -42,8 +42,10 @@ Client components -> /api/cart, /api/search -> lib/woo
 ## Structure
 
 ```
-app/            page routes + /api/cart, /api/search
-components/     shared UI (SiteHeader, SiteFooter, BagDrawer, home/*, ProductCard, Gallery, ProductView, FilterSheet, )
+app/            page routes + /api/cart, /api/checkout, /api/product, /api/revalidate, /api/search
+components/     shared UI (SiteHeader, MenuPanel, BottomBar, SiteFooter, BagDrawer, SavedDrawer, SearchSheet, QuickAdd,
+                ReelsViewer, ProductCard, ProductRow, ProductView, FilterSheet, home/*); Overlay + Motion hold the shared
+                panel and scroll-in animation
 lib/woo/        typed WooCommerce module (types, client, products, pages, cart)
 lib/checkout.ts typed checkout contracts + PaymentStep placeholder
 lib/auth.ts     typed account placeholder
@@ -63,10 +65,10 @@ Resized images are created on the first request and then cached for 30 days. Aft
 | # | Route | Notes |
 | --- | --- | --- |
 | 1 | (removed) | Welcome splash removed: `/` is the storefront home |
-| 2 | `/` (`/home` redirects) | Hero, categories, New in, reels, reviews, craft story, collections, promise, newsletter |
-| 3 | `/shop` | 8 categories with counts |
-| 4 | `/shop/[slug]` | Chips (All + colours in that category), sort/filter button; `/shop/all` lists everything |
-| 5 | `/product/[slug]` | Swipeable gallery 1/n, swatches, sizes (out of stock = disabled), quantity, accordions, "Carries well with", sticky bar |
+| 2 | `/` (`/home` redirects) | Hero, categories, featured collection, shop by moment, shop this look, occasions, drifting picture row |
+| 3 | `/shop` | Category picture cards |
+| 4 | `/shop/[slug]` | Collection chips, filter panel (stock, colour, sort; takes effect on Apply); `/shop/all` lists everything |
+| 5 | `/product/[slug]` | Facts, tall photo with zoom, options, size guide for belts, reviews, product rows, sticky phone bar |
 | 6 | `/bag` | Store API cart |
 | 7 | `/checkout` | Collects details and places the WooCommerce order |
 | 8 | `/order-confirmed` | Order number and summary |
@@ -74,6 +76,7 @@ Resized images are created on the first request and then cached for 30 days. Aft
 | 10 | `/account` | Signed-out/in views; **placeholder** sign-in (`lib/auth.ts`) |
 | 11 | `/search` | Debounced search, recent searches (localStorage) |
 | 12 | Filter sheet | `components/FilterSheet.tsx`, opened from the category page |
+| 13 | `/help` | Our story, care, delivery, returns, contact |
 
 ## Known gaps and decisions
 
@@ -82,11 +85,9 @@ Resized images are created on the first request and then cached for 30 days. Aft
 - **Order confirmation** shows a summary saved in the shopper’s browser tab when the order is placed; the WooCommerce email is the lasting record.
 - **Arden Top-Handle variations have a price of 0 in the API** (and the stray size-less Sable Belt variations too). The UI shows "Price on request" and disables the add button for them. Set the variation prices in WooCommerce.
 - Store currency is USD in WooCommerce; the app shows the amounts as PKR. Set the store currency to PKR so the two agree.
-- Every page uses the espresso palette, Cormorant Garamond and Jost (tokens in `app/globals.css` and `tailwind.config.ts`).
-- Homepage, header and footer follow the files in `ZAEYRA homepage design-project/`. All their editable content (photos, reels, craft story, contact, address) is in `lib/home-content.ts`.
-- Values still `null` there show bracketed placeholders in development and are left out in production. Reels need a `video` each; reviews come from approved WooCommerce reviews.
-- No lifestyle photography exists yet, so picture slots use toned product photos.
-- The newsletter form saves nothing until an email provider is connected (`components/home/Newsletter.tsx`).
+- Every page uses the espresso palette. Cormorant Garamond sets the wordmark and hero, DM Sans the interface, Parisienne the script titles (tokens in `app/globals.css` and `tailwind.config.ts`).
+- Homepage pictures, headings and contact details are in `lib/home-content.ts`.
+- Stories (tap the Z mark) show product photos until a `video` is set for each. Reviews come only from approved WooCommerce reviews; “Send us a review” opens WhatsApp.
 - Product and variation photos have no alt text in WordPress; the app generates descriptive alt text. Add real alt text in the media library.
 - Sub-filters on category pages are the colours present in that category (the catalogue has no subcategories).
 
@@ -94,7 +95,6 @@ Resized images are created on the first request and then cached for 30 days. Aft
 
 All screens were checked in the browser pane at 390 x 844.
 
-- [x] 1 Welcome (visual check done)
 - [x] 2 Home (visual check done)
 - [x] 3 Shop (visual check done)
 - [x] 4 Category (visual check done)

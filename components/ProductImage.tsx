@@ -1,6 +1,5 @@
 import Image from "next/image";
 import type { WooImage } from "@/lib/woo/types";
-import { PhotoPreview } from "./PhotoPreview";
 
 export function ImagePlaceholder({ label = "Photograph coming soon", className = "" }: { label?: string; className?: string }) {
   return (
@@ -18,10 +17,7 @@ export function ProductImage({ image, name, sizes = "50vw", priority = false, cl
   return (
     <div className={`relative h-full w-full overflow-hidden bg-stone ${className}`}>
       {image ? (
-        <>
-        <PhotoPreview src={image.src} />
         <Image src={image.src} alt={image.alt || `${name}, leather by ZAEYRA`} fill sizes={sizes} priority={priority} className="object-cover" />
-        </>
       ) : (
         <ImagePlaceholder />
       )}

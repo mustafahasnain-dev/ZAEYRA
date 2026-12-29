@@ -1,11 +1,7 @@
 /**
  * Editable homepage, header and footer content.
- *
- * `null` means "not supplied yet". In development those spots show the design's bracketed placeholder so
- * the layout can be reviewed; in production they are left out, so shoppers never see unfinished or invented content.
+ * `null` means "not supplied yet"; those spots are left out, so shoppers never see unfinished or invented content.
  */
-export const SHOW_PLACEHOLDERS = process.env.NODE_ENV !== "production";
-
 export interface Photo { src: string; alt: string }
 export interface Reel { title: string | null; video: string | null; poster: string | null; productSlug: string }
 
@@ -18,45 +14,65 @@ export const GROUPS: Record<string, { title: string; categories: string[] }> = {
   travel: { title: "The Travel Edit", categories: ["travel-accessories", "laptop-sleeves"] },
 };
 
-export const NAV = [
-  { href: "/shop/bags", label: "Bags" },
-  { href: "/shop/wallets", label: "Wallets" },
-  { href: "/shop/belts", label: "Belts" },
-  { href: "/shop/small-goods", label: "Small goods" },
-  { href: "/#craft", label: "Our story" },
-];
-export const CARE_LINKS = [
-  { href: "/#care", label: "Care guide" },
-  { href: "/#care", label: "Repairs" },
-  { href: "/#delivery", label: "Delivery" },
-  { href: "/#returns", label: "Returns" },
-];
 
 export const CONTACT = {
   /** e.g. "WhatsApp +92 …" */
-  line: null as string | null,
+  line: "WhatsApp +92 334 3351778" as string | null,
   /** e.g. "Lahore, Pakistan" */
   address: null as string | null,
+  /** With country code, e.g. "+92 300 0000000". Switches on Call and WhatsApp in the menu. */
+  phone: "+92 334 3351778" as string | null,
 };
 
+export interface HeroSlide {
+  collection: string; title: [string, string]; name: string; price: number | null; href: string;
+  image: string; imageAlt: string; detail: string; model: string; modelAlt: string;
+  /** Phone hero: a wide crop with the piece low in the frame. */
+  phoneImage: string;
+}
+/** Add more slides to switch on Prev / Next. TEMPORARY name and price (from the mockup): match a real product before going live. */
+export const HERO_SLIDES: HeroSlide[] = [{
+  collection: "Collection — 001", title: ["Timeless", "Essentials."], name: "The Satchel", price: 27900, href: "/shop/bags", phoneImage: "/hero/satchel-wall.webp",
+  image: "/hero/satchel.webp", imageAlt: "Cognac suede satchel with two buckled straps",
+  detail: "/hero/satchel-detail.webp", model: "/hero/satchel-man.webp", modelAlt: "Man in a grey suit carrying the satchel",
+}];
+
+/** One tab of the "Shop by moment" panel. */
+export interface Moment { tab: string; title: string; text: string; href: string; photo: Photo; position?: string }
+export interface HomeCardLink { href: string; title: string; photo: Photo | null; /** Used when there is no photo: this product's own picture. */ product?: string }
+
 export const HOME = {
-  announcement: "Free delivery over PKR 15,000 · Complimentary repairs",
-  /** Set a Photo (e.g. { src: "/images/hero.jpg", alt: "…" }) to replace the product photo used in each slot. */
-  photos: {
-    hero: { src: "/hero.webp", alt: "Tan full-grain leather tote, close view of the stitching" } as Photo | null,
-    bags: { src: "/briefcase-in-use.webp", alt: "Woman leaving an office building with a cognac ZAEYRA briefcase" } as Photo | null,
-    wallets: { src: "/bifold-front.webp", alt: "Tan ZAEYRA leather bifold wallet" } as Photo | null,
-    belts: null as Photo | null,
-    travel: { src: "/laptop-bag-in-use.webp", alt: "Man walking through an office with an espresso ZAEYRA laptop bag" } as Photo | null,
-    smallGoods: null as Photo | null,
-    craft: null as Photo | null,
-  },
-  fallbackSlugs: {
-    hero: "arden-top-handle", bags: "mercer-tote", wallets: "harrow-bifold-wallet", belts: "sable-belt",
-    travel: "weekender", smallGoods: "slim-card-holder", craft: "lune-shoulder",
-  },
-  /** The four "New in" pieces. Missing slugs are topped up with the newest products. */
-  newIn: ["mercer-tote", "lune-shoulder", "harrow-bifold-wallet", "sable-belt"],
+  /** Four large cards under the hero. */
+  categories: [
+    { href: "/shop/bags", title: "Bags", photo: { src: "/briefcase-in-use.webp", alt: "Woman leaving an office building with a cognac ZAEYRA briefcase" } },
+    { href: "/shop/wallets", title: "Wallets", photo: { src: "/bifold-front.webp", alt: "Tan ZAEYRA leather bifold wallet" } },
+    { href: "/shop/belts", title: "Belts", photo: null, product: "sable-belt" },
+    { href: "/shop/small-goods", title: "Small Goods", photo: null, product: "slim-card-holder" },
+  ] as HomeCardLink[],
+  /** The four featured pieces. Missing slugs are topped up with the newest products. */
+  newIn: ["mercer-tote", "lune-shoulder", "arden-mini", "weekender"],
+  moments: [
+    { tab: "Workday", title: "Ready for the workday", text: "Structured pieces that hold a laptop, a notebook and the rest of the day without losing their shape.", href: "/shop/laptop-sleeves", photo: { src: "/briefcase-in-use.webp", alt: "Woman in a navy suit carrying a cognac briefcase" }, position: "50% 25%" },
+    { tab: "Travel", title: "Made to go further", text: "A weekend bag, a passport cover and room for everything in between.", href: "/shop/travel", photo: { src: "/laptop-bag-in-use.webp", alt: "Man walking through an office with an espresso shoulder bag" }, position: "50% 20%" },
+    { tab: "Desk", title: "Everything in its place", text: "Sleeves, card holders and small leather goods that keep the essentials close at hand.", href: "/shop/small-goods", photo: { src: "/briefcase-open.webp", alt: "Open leather briefcase with a laptop, notebook and pen" } },
+  ] as Moment[],
+  look: { photo: { src: "/hero.webp", alt: "Tan full-grain leather tote, close view of the stitching" } as Photo, products: ["mercer-tote", "harrow-cardcase-wallet", "reversible-belt"] },
+  occasions: [
+    { href: "/shop/womens-handbags", title: "Everyday", photo: null, product: "mercer-tote" },
+    { href: "/shop/laptop-sleeves", title: "Work", photo: { src: "/briefcase-front.webp", alt: "Cognac leather briefcase" } },
+    { href: "/shop/travel", title: "Travel", photo: null, product: "weekender" },
+    { href: "/shop/gifts", title: "Gifts", photo: null, product: "leather-key-fob" },
+  ] as HomeCardLink[],
+  /** Drifting row at the end of the page. Customer photographs work well here. */
+  drift: [
+    { href: "/shop/bags", title: "Shop bags", photo: { src: "/hero/satchel-man.webp", alt: "Man in a grey suit carrying the satchel" } },
+    { href: "/shop/bags", title: "Shop bags", photo: { src: "/laptop-bag-front.webp", alt: "Espresso leather laptop bag" } },
+    { href: "/shop/bags", title: "Shop bags", photo: { src: "/briefcase-in-use.webp", alt: "Woman carrying a cognac briefcase" } },
+    { href: "/shop/bags", title: "Shop bags", photo: { src: "/hero/satchel.webp", alt: "Cognac satchel in soft light" } },
+    { href: "/shop/travel", title: "Shop travel", photo: { src: "/laptop-bag-in-use.webp", alt: "Man carrying an espresso shoulder bag" } },
+    { href: "/shop/wallets", title: "Shop wallets", photo: { src: "/bifold-front.webp", alt: "Tan bifold wallet" } },
+  ] as HomeCardLink[],
+  /** Stories behind the Z mark in the header. Without a video the piece's photograph is shown. */
   reels: [
     { title: null, video: null, poster: null, productSlug: "mercer-tote" },
     { title: null, video: null, poster: null, productSlug: "harrow-bifold-wallet" },
@@ -64,12 +80,11 @@ export const HOME = {
     { title: null, video: null, poster: null, productSlug: "lune-shoulder" },
     { title: null, video: null, poster: null, productSlug: "arden-mini" },
   ] as Reel[],
-  craft: {
-    story: null as string | null,
-    specs: [
-      { label: "Hide", value: null as string | null, placeholder: "[LEATHER TYPE & ORIGIN]" },
-      { label: "Stitch", value: null as string | null, placeholder: "[STITCHING METHOD]" },
-      { label: "Finish", value: null as string | null, placeholder: "[EDGE & HARDWARE]" },
-    ],
-  },
+  /** Set to add a paragraph to Our story on the help page. */
+  story: null as string | null,
 };
+
+const digits = CONTACT.phone?.replace(/\D/g, "");
+export const telLink = () => (digits ? `tel:+${digits}` : "/help#contact");
+/** WhatsApp chat, optionally with the first message written. */
+export const waLink = (text = "") => (digits ? `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}` : "/help#contact");

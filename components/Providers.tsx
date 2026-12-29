@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Cart, CartLine } from "@/lib/woo/types";
+import type { Cart, CartLine, Product } from "@/lib/woo/types";
 
 /* ---------------- Cart ---------------- */
 interface CartCtx {
@@ -39,6 +39,13 @@ async function cartRequest(init?: RequestInit): Promise<Cart> {
   if (!res.ok) throw new Error(data?.error ?? "Cart request failed");
   return data as Cart;
 }
+
+/* ---------------- Panels ---------------- */
+export type Panel = "menu" | "saved" | "search" | "reels" | null;
+interface UiCtx { panel: Panel; setPanel: (p: Panel) => void; quick: Product | null; setQuick: (p: Product | null) => void }
+const UiContext = createContext<UiCtx | null>(null);
+/** Which side panel is open, and which piece the quick-add panel is showing. */
+export const useUi = () => { const c = useContext(UiContext); if (!c) throw new Error("UiProvider missing"); return c; };
 
 /* ---------------- Wishlist ---------------- */
 export interface SavedItem { id: number; slug: string; name: string; price: number; priceMax: number; type: "simple" | "variable"; image: { src: string; alt: string } | null; }
@@ -125,9 +132,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
     remove: (id) => commit(memory.current.filter((i) => i.id !== id)),
   }), [items, ready, persistent, commit]);
 
+  const [panel, setPanel] = useState<Panel>(null);
+  const [quick, setQuick] = useState<Product | null>(null);
+  const uiValue = useMemo(() => ({ panel, setPanel, quick, setQuick }), [panel, quick]);
+
   return (
     <CartContext.Provider value={cartValue}>
-      <WishContext.Provider value={wishValue}>{children}</WishContext.Provider>
+      <WishContext.Provider value={wishValue}><UiContext.Provider value={uiValue}>{children}</UiContext.Provider></WishContext.Provider>
     </CartContext.Provider>
   );
 }

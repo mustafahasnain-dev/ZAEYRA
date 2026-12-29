@@ -23,10 +23,10 @@ export function ErrorState({ message = "We couldn’t load this just now.", onRe
 
 export function SkeletonGrid({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-8 px-gutter md:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
+    <div className="grid grid-cols-2 gap-x-2.5 gap-y-6 px-gutter md:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i}>
-          <div className="aspect-[4/5] animate-pulse bg-stone" />
+          <div className="aspect-[3/4] animate-pulse rounded-[20px] bg-stone" />
           <div className="mt-3 h-3 w-3/4 animate-pulse bg-stone" />
           <div className="mt-2 h-3 w-1/3 animate-pulse bg-stone" />
         </div>

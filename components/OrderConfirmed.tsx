@@ -28,7 +28,7 @@ export function OrderConfirmed() {
       <p className="mt-2 text-taupe">Order {snap.orderNumber}. A confirmation is on its way to {snap.details.email}.</p>
 
       <section aria-labelledby="sum" className="mt-8">
-        <h2 id="sum" className="text-[26px]">Summary</h2>
+        <h2 id="sum" className="font-sans text-[18px] font-medium">Summary</h2>
         <ul className="mt-2 border-t border-hairline">
           {snap.lines.map((l, i) => (
             <li key={i} className="flex justify-between gap-4 border-b border-hairline py-3">
@@ -43,7 +43,7 @@ export function OrderConfirmed() {
       </section>
 
       <section aria-labelledby="next" className="mt-9">
-        <h2 id="next" className="text-[26px]">What happens next</h2>
+        <h2 id="next" className="font-sans text-[18px] font-medium">What happens next</h2>
         <ol className="mt-3 space-y-3">{steps.map((s, i) => <li key={i} className="flex gap-3 text-taupe"><span className="font-serif text-[22px] leading-none text-z-accent">{i + 1}</span><span>{s}</span></li>)}</ol>
       </section>
 

@@ -17,8 +17,8 @@ const config: Config = {
       },
       fontFamily: {
         serif: ["var(--font-cormorant)", "Georgia", "serif"],
-        jost: ["var(--font-jost)", "system-ui", "sans-serif"],
-        sans: ["var(--font-jost)", "system-ui", "sans-serif"],
+        script: ["var(--font-script)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       borderRadius: { DEFAULT: "2px", sm: "2px", md: "2px", lg: "2px" },
       spacing: { gutter: "var(--gutter)" },

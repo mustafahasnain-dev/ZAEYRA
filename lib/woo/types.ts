@@ -77,6 +77,8 @@ export interface Product {
   categories: WooCategoryRef[];
   colours: string[];
   inStock: boolean;
+  /** One of the four most recently added pieces. */
+  isNew?: boolean;
   rating: number;
   reviewCount: number;
   shortDescription: string;

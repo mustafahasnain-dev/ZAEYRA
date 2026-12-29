@@ -27,10 +27,10 @@ export function BagClient() {
             <Link href={`/product/${l.slug}`} className="block aspect-[4/5]"><ProductImage image={l.image} name={l.name} sizes="96px" /></Link>
             <div className="flex flex-col">
               <div className="flex justify-between gap-3">
-                <h2 className="font-serif text-[20px] leading-tight">{l.name}</h2>
+                <h2 className="font-sans text-[15px] font-medium leading-tight">{l.name}</h2>
                 <p className="tabular-nums">{formatPKR(l.lineTotal)}</p>
               </div>
-              {l.meta.length > 0 && <p className="mt-1 text-[13px] text-taupe">{l.meta.map((m) => `${m.name}: ${m.value}`).join(" · ")}</p>}
+              {l.meta.length > 0 && <p className="mt-1 text-[13px] text-taupe">{l.meta.map((m) => `${m.name === "Color" ? "Colour" : m.name}: ${m.value}`).join(" · ")}</p>}
               <div className="mt-auto flex items-center justify-between pt-3">
                 <Quantity value={l.quantity} disabled={isPending(l)} label={`Quantity for ${l.name}`} onChange={(n) => void setQuantity(l.key, n)} />
                 <button type="button" disabled={isPending(l)} onClick={() => void remove(l.key)} aria-label={`Remove ${l.name} from bag`} className="min-h-touch px-2 text-[13px] text-taupe underline underline-offset-4">Remove</button>

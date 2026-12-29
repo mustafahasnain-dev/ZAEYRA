@@ -42,7 +42,7 @@ function mapCart(raw: RawCart): Cart {
     key: i.key,
     id: i.id,
     name: stripHtml(i.name),
-    slug: i.permalink.split("/").filter(Boolean).pop() ?? "",
+    slug: i.permalink.split("?")[0].split("/").filter(Boolean).pop() ?? "",
     quantity: i.quantity,
     unitPrice: rupees(i.prices.price, i.prices.currency_minor_unit ?? unit),
     lineTotal: rupees(i.totals.line_subtotal, i.totals.currency_minor_unit ?? unit),
@@ -102,6 +102,8 @@ async function call<T = RawCart>(method: "GET" | "POST", path: string, body?: un
 }
 
 export async function getCart(): Promise<Cart> {
+  // No token means this visitor has never added anything, so there is nothing to ask WordPress for.
+  if (!(await cookies()).get(COOKIE)) return { items: [], count: 0, subtotal: 0, delivery: 0, total: 0, paymentMethods: [], needsDelivery: false, deliveryRates: [] };
   return mapCart((await call("GET", "/cart")).raw);
 }
 

@@ -1,85 +1,58 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Icon } from "./Icons";
+import { useEffect, useState } from "react";
+import type { Product } from "@/lib/woo/types";
 import { swatchFor } from "@/lib/site";
+import { applyFilters } from "./CategoryBrowser";
+import { Dim, Overlay } from "./Overlay";
+import { CLOSE } from "./BagDrawer";
+import { Icon } from "./Icons";
 
-export type SortKey = "featured" | "newest" | "price-asc" | "price-desc";
-export interface FilterState { sort: SortKey; colours: string[]; inStockOnly: boolean; }
-export const DEFAULT_FILTERS: FilterState = { sort: "featured", colours: [], inStockOnly: false };
+export type SortKey = "featured" | "newest" | "oldest" | "az" | "za" | "price-asc" | "price-desc";
+export interface FilterState { sort: SortKey; colours: string[]; stock: "in" | "out" | null }
+export const DEFAULT_FILTERS: FilterState = { sort: "featured", colours: [], stock: null };
 
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: "featured", label: "Featured" },
-  { key: "newest", label: "Newest" },
-  { key: "price-asc", label: "Price, low to high" },
-  { key: "price-desc", label: "Price, high to low" },
+const SORTS: [SortKey, string][] = [
+  ["featured", "Most relevant"], ["az", "Alphabetically, A–Z"], ["za", "Alphabetically, Z–A"],
+  ["price-asc", "Price, low to high"], ["price-desc", "Price, high to low"], ["oldest", "Date, old to new"], ["newest", "Date, new to old"],
 ];
 
-/** Screen 12 — Sort and filter bottom sheet. */
-export function FilterSheet({ open, onClose, state, onChange, colourOptions, resultCount }: {
-  open: boolean; onClose: () => void; state: FilterState; onChange: (s: FilterState) => void; colourOptions: string[]; resultCount: number;
-}) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [open, onClose]);
-  if (!open) return null;
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return <fieldset className="mb-7"><legend className="mb-3 w-full border-b border-z-ink/40 pb-1.5 text-[14px]">{title}</legend><div className="flex flex-wrap gap-2">{children}</div></fieldset>;
+}
+function Choice({ on, disabled, onClick, children }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick} className={`flex min-h-[36px] items-center gap-2 rounded-full px-3.5 text-[12px] font-medium transition-colors disabled:opacity-35 lg:min-h-[28px] ${on ? "bg-z-accent text-white" : "bg-z-ink/[.06] hover:bg-z-ink/10"}`}>{children}</button>;
+}
 
-  const toggleColour = (c: string) => onChange({ ...state, colours: state.colours.includes(c) ? state.colours.filter((x) => x !== c) : [...state.colours, c] });
-  const dirty = state.sort !== "featured" || state.colours.length > 0 || state.inStockOnly;
+/** Filter panel from the right. Choices take effect when Apply is pressed. */
+export function FilterSheet({ open, onClose, state, onApply, products }: { open: boolean; onClose: () => void; state: FilterState; onApply: (s: FilterState) => void; products: Product[] }) {
+  const [draft, setDraft] = useState(state);
+  useEffect(() => { if (open) setDraft(state); }, [open, state]);
+  const colours = [...new Set(products.flatMap((p) => p.colours))].sort();
+  const count = applyFilters(products, draft).length;
+  const flip = (c: string) => setDraft((d) => ({ ...d, colours: d.colours.includes(c) ? d.colours.filter((x) => x !== c) : [...d.colours, c] }));
 
   return (
-    <div className="fixed inset-0 z-50">
-      <button aria-label="Close filters" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-ink/40" />
-      <div role="dialog" aria-modal="true" aria-labelledby="filter-title" className="absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] max-w-[430px] overflow-y-auto bg-ivory md:inset-x-auto md:right-0 md:top-0 md:mx-0 md:h-full md:max-h-none md:w-[420px] md:max-w-none">
-        <div className="sticky top-0 flex items-center justify-between border-b border-hairline bg-ivory pl-gutter pr-2">
-          <h2 id="filter-title" className="text-[26px]">Sort &amp; filter</h2>
-          <button ref={closeRef} type="button" aria-label="Close" onClick={onClose} className="flex min-h-touch min-w-touch items-center justify-center"><Icon name="close" /></button>
+    <Overlay open={open} label="Filter" onClose={onClose}>
+      <Dim onClose={onClose} label="Close filters" />
+      <div className="ov-right absolute inset-y-0 right-0 flex w-[min(405px,90vw)] flex-col bg-z-bg p-5 text-z-ink">
+        <div className="mb-7 flex items-start justify-between border-b border-z-ink/40 pb-3">
+          <div><h2 className="font-sans text-[14px]">Filter</h2><p aria-live="polite" className="mt-1 text-[12px] text-z-muted">{count} {count === 1 ? "product" : "products"}</p></div>
+          <button type="button" data-autofocus aria-label="Close filters" onClick={onClose} className={CLOSE}><Icon name="close" width={16} height={16} /></button>
         </div>
-
-        <div className="space-y-8 px-gutter py-6">
-          <fieldset>
-            <legend className="text-[12px] uppercase tracking-[0.16em] text-taupe">Sort by</legend>
-            <div className="mt-2">
-              {SORTS.map((s) => (
-                <label key={s.key} className="flex min-h-touch cursor-pointer items-center justify-between border-b border-hairline">
-                  <span>{s.label}</span>
-                  <input type="radio" name="sort" checked={state.sort === s.key} onChange={() => onChange({ ...state, sort: s.key })} className="h-4 w-4 accent-z-accent" />
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {colourOptions.length > 0 && (
-            <fieldset>
-              <legend className="text-[12px] uppercase tracking-[0.16em] text-taupe">Colour</legend>
-              <div className="mt-2">
-                {colourOptions.map((c) => (
-                  <label key={c} className="flex min-h-touch cursor-pointer items-center justify-between border-b border-hairline">
-                    <span className="flex items-center gap-3"><span className="h-4 w-4 rounded-full border border-hairline" style={{ background: swatchFor(c) }} aria-hidden />{c}</span>
-                    <input type="checkbox" checked={state.colours.includes(c)} onChange={() => toggleColour(c)} className="h-4 w-4 accent-z-accent" />
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-
-          <label className="flex min-h-touch cursor-pointer items-center justify-between border-y border-hairline">
-            <span>In stock only</span>
-            <input type="checkbox" checked={state.inStockOnly} onChange={(e) => onChange({ ...state, inStockOnly: e.target.checked })} className="h-4 w-4 accent-z-accent" />
-          </label>
+        <div className="no-bar min-h-0 flex-1 overflow-y-auto">
+          <Group title="Availability">
+            <Choice on={draft.stock === "in"} disabled={!products.some((p) => p.inStock)} onClick={() => setDraft((d) => ({ ...d, stock: d.stock === "in" ? null : "in" }))}>In stock</Choice>
+            <Choice on={draft.stock === "out"} disabled={products.every((p) => p.inStock)} onClick={() => setDraft((d) => ({ ...d, stock: d.stock === "out" ? null : "out" }))}>Out of stock</Choice>
+          </Group>
+          {colours.length > 0 && <Group title="Colour">{colours.map((c) => <Choice key={c} on={draft.colours.includes(c)} onClick={() => flip(c)}><span aria-hidden className="h-3 w-3 rounded-full ring-1 ring-white/50" style={{ background: swatchFor(c) }} />{c}</Choice>)}</Group>}
+          <Group title="Sort by">{SORTS.map(([k, l]) => <Choice key={k} on={draft.sort === k} onClick={() => setDraft((d) => ({ ...d, sort: k }))}>{l}</Choice>)}</Group>
         </div>
-
-        <div className="sticky bottom-0 grid grid-cols-[auto_1fr] gap-3 border-t border-hairline bg-ivory px-gutter py-3">
-          <button type="button" disabled={!dirty} onClick={() => onChange(DEFAULT_FILTERS)} className="btn-outline w-auto">Clear all</button>
-          <button type="button" onClick={onClose} className="btn-primary">Show {resultCount} {resultCount === 1 ? "result" : "results"}</button>
+        <div className="flex gap-3.5 border-t border-z-ink/40 pb-[env(safe-area-inset-bottom)] pt-3">
+          <button type="button" onClick={() => { onApply(DEFAULT_FILTERS); onClose(); }} className="h-11 flex-[2] rounded-full border border-z-ink/60 text-[13px] font-medium lg:h-8">Remove all</button>
+          <button type="button" onClick={() => { onApply(draft); onClose(); }} className="pill h-11 flex-[3] text-[13px] lg:h-8">Apply</button>
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }

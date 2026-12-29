@@ -61,7 +61,8 @@ export async function getProducts(opts: { category?: number | string; search?: s
     raw = raw.filter((p) => `${p.name} ${p.short_description} ${p.categories.map((c) => c.name).join(" ")}`.toLowerCase().includes(q));
   }
   if (opts.orderby === "date") raw = [...raw].sort((a, b) => (opts.order === "asc" ? a.id - b.id : b.id - a.id));
-  return raw.slice(0, opts.perPage ?? 100).map(mapProduct);
+  const newest = new Set((await loadCatalogue()).map((p) => p.id).sort((a, b) => b - a).slice(0, 4));
+  return raw.slice(0, opts.perPage ?? 100).map((p) => ({ ...mapProduct(p), isNew: newest.has(p.id) }));
 }
 
 export async function getNewProducts(limit = 4): Promise<Product[]> {
@@ -116,8 +117,15 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
       }];
     });
 
-    const known = new Set(images.map((i) => i.id));
-    for (const v of variations) if (v.image && !known.has(v.image.id)) { images = [...images, v.image]; known.add(v.image.id); }
+    // The same photo is sometimes uploaded twice (PNG and WebP). Match by file name and keep the gallery's copy.
+    const file = (src: string) => src.split("/").pop()!.replace(/\.\w+$/, "").toLowerCase();
+    const known = new Map(images.map((i) => [file(i.src), i]));
+    for (const v of variations) {
+      if (!v.image) continue;
+      const same = known.get(file(v.image.src));
+      if (same) v.image = same;
+      else { images = [...images, v.image]; known.set(file(v.image.src), v.image); }
+    }
     const prices = variations.map((v) => v.price).filter((p) => p > 0);
     if (prices.length) { base.price = Math.min(...prices); base.priceMax = Math.max(...prices); }
   }

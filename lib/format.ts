@@ -16,5 +16,9 @@ export function stripHtml(html: string): string {
     .trim();
 }
 
+/** Short facts for the product page, from the description. Bracketed notes to the shop owner are left out. */
+export const cleanNotes = (text: string) => text.replace(/\s*\[[^\]]*\]/g, "").trim();
+export const factsFrom = (text: string) => cleanNotes(text).split(/\.\s*/).map((t) => t.trim()).filter(Boolean);
+
 export const FREE_DELIVERY_THRESHOLD = 15000;
 export const DELIVERY_FEE = 500;

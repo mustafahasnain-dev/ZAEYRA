@@ -1,15 +1,13 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPairings, getProductBySlug, getProducts } from "@/lib/woo";
-import { PageHeader } from "@/components/PageHeader";
+import { getPairings, getProductBySlug, getProducts, getReviews, type Product, type ProductDetail, type Review } from "@/lib/woo";
+import { GROUPS } from "@/lib/home-content";
+import { cleanNotes } from "@/lib/format";
 import { ProductView } from "@/components/ProductView";
-import { Accordion } from "@/components/Accordion";
-import { ProductImage } from "@/components/ProductImage";
-import { Price } from "@/components/Price";
+import { ProductReviews } from "@/components/ProductReviews";
+import { ProductTabs } from "@/components/ProductTabs";
+import { ProductRow } from "@/components/ProductRow";
 import { ErrorState } from "@/components/States";
-import { formatPKR } from "@/lib/format";
-import { SITE } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,48 +20,41 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProductBySlug(slug).catch(() => null);
-  return { title: p?.name ?? "Product", description: p?.shortDescription };
+  return { title: p?.name ?? "Product", description: p ? cleanNotes(p.shortDescription) : undefined };
 }
 
-/** Screen 5 — Product page. */
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  let product, pairings;
+  let product: ProductDetail | null, pairings: Product[], reviews: Review[], all: Product[];
   try {
     // Everything in parallel; the catalogue itself is cached and shared, so only variations hit the network.
-    const base = (await getProducts()).find((p) => p.slug === slug);
-    [product, pairings] = await Promise.all([
-      getProductBySlug(slug),
-      base ? getPairings(base).catch(() => []) : Promise.resolve([]),
-    ]);
-  } catch { return <div className="pb-16"><PageHeader back="/shop" /><ErrorState message="This piece couldn’t be loaded." /></div>; }
+    all = await getProducts();
+    const base = all.find((p) => p.slug === slug);
+    [product, pairings, reviews] = await Promise.all([getProductBySlug(slug), base ? getPairings(base, 8).catch(() => []) : [], getReviews().catch(() => [])]);
+  } catch { return <div className="pb-16"><ErrorState message="This piece couldn’t be loaded." /></div>; }
   if (!product) notFound();
 
-  return (
-    <div className="pb-14 md:pb-20">
-      <PageHeader back={`/shop/${product.categories[0]?.slug ?? "all"}`} />
-      <ProductView product={product}>
-        <Accordion items={[
-          { title: "Size & fit", body: <p>{product.description || "Dimensions and sizing are confirmed per piece. Contact us if you would like measurements before you order."}</p> },
-          { title: "Leather & care", body: <p>Full-grain leather with a natural finish; expect small marks that become patina. Keep away from prolonged water, wipe with a soft dry cloth and condition once or twice a year.</p> },
-          { title: "Delivery & exchange", body: <p>Cash on delivery nationwide. Delivery is {formatPKR(SITE.deliveryFee)}, or free over {formatPKR(SITE.freeDeliveryOver)}. Exchange within 14 days if unused and in original packaging.</p> },
-        ]} />
-      </ProductView>
+  const id = product.id;
+  const own = new Set(product.categories.map((c) => c.id));
+  const others = all.filter((p) => p.id !== id);
+  const same = others.filter((p) => p.categories.some((c) => own.has(c.id)));
+  const more = [...new Set([...same, ...pairings, ...others])].slice(0, 3);
+  const group = (key: string) => others.filter((p) => p.categories.some((c) => GROUPS[key].categories.includes(c.slug)));
+  const tabs = [
+    { label: "New arrivals", products: [...others].sort((a, b) => b.id - a.id).slice(0, 8) },
+    { label: "Wallets", products: group("wallets") },
+    { label: "Small goods", products: group("small-goods") },
+  ].filter((t) => t.products.length > 0);
 
+  return (
+    <div className="z-wide overflow-x-clip pb-8">
+      <ProductView product={product} more={more} />
+      <ProductReviews name={product.name} reviews={reviews.filter((r) => r.productId === id)} />
+      {tabs.length > 0 && <ProductTabs tabs={tabs} />}
       {pairings.length > 0 && (
-        <section aria-labelledby="pair" className="pt-12 md:pt-20">
-          <div className="px-gutter pb-6 md:pb-9"><div aria-hidden className="border-t border-dashed border-z-accent/60" /><h2 id="pair" className="mt-5 text-[32px] md:mt-7 md:text-[48px]">Carries well with</h2></div>
-          <ul className="scrollx flex gap-3 overflow-x-auto px-gutter">
-            {pairings.map((p) => (
-              <li key={p.id} className="w-[150px] shrink-0 md:w-[220px]">
-                <Link href={`/product/${p.slug}`} className="block">
-                  <div className="aspect-[4/5]"><ProductImage image={p.image} name={p.name} sizes="(min-width: 768px) 220px, 150px" /></div>
-                  <p className="mt-2 font-serif text-[18px] leading-tight">{p.name}</p>
-                  <p className="mt-1 text-[14px]"><Price amount={p.price} max={p.priceMax} /></p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="like" className="px-4 pt-10 lg:px-7">
+          <div className="mb-5 flex justify-center"><h2 id="like" className="glass rounded-full px-[18px] py-2.5 font-sans text-[13px] font-semibold leading-[17px]">You may also like</h2></div>
+          <ProductRow products={pairings} />
         </section>
       )}
     </div>

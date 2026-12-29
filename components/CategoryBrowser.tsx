@@ -4,48 +4,37 @@ import { useMemo, useState } from "react";
 import type { Product } from "@/lib/woo/types";
 import { ProductGrid } from "./ProductCard";
 import { FilterSheet, DEFAULT_FILTERS, type FilterState } from "./FilterSheet";
-import { Icon } from "./Icons";
+import { CollectionChips } from "./CollectionChips";
 import { EmptyState } from "./States";
 
-export function CategoryBrowser({ products }: { products: Product[] }) {
+export const applyFilters = (products: Product[], f: FilterState) => {
+  const list = products.filter((p) => (!f.colours.length || p.colours.some((c) => f.colours.includes(c))) && (!f.stock || (f.stock === "in") === p.inStock));
+  const by: Record<FilterState["sort"], ((a: Product, b: Product) => number) | null> = {
+    featured: null, newest: (a, b) => b.id - a.id, oldest: (a, b) => a.id - b.id, az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name),
+    "price-asc": (a, b) => a.price - b.price, "price-desc": (a, b) => b.price - a.price,
+  };
+  const sort = by[f.sort];
+  return sort ? list.sort(sort) : list;
+};
+
+export function CategoryBrowser({ title, products, collections, current }: { title: string; products: Product[]; collections: { slug: string; title: string }[]; current: string }) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [open, setOpen] = useState(false);
-
-  const colourOptions = useMemo(() => [...new Set(products.flatMap((p) => p.colours))].sort(), [products]);
-
-  const visible = useMemo(() => {
-    let list = products.filter((p) =>
-      (!filters.colours.length || p.colours.some((c) => filters.colours.includes(c))) && (!filters.inStockOnly || p.inStock));
-    if (filters.sort === "newest") list = [...list].sort((a, b) => b.id - a.id);
-    if (filters.sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
-    if (filters.sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
-    return list;
-  }, [products, filters]);
-
-  const activeCount = (filters.sort !== "featured" ? 1 : 0) + filters.colours.length + (filters.inStockOnly ? 1 : 0);
-  const chipAll = filters.colours.length === 0;
+  const visible = useMemo(() => applyFilters(products, filters), [products, filters]);
+  const active = (filters.sort !== "featured" ? 1 : 0) + filters.colours.length + (filters.stock ? 1 : 0);
 
   return (
-    <>
-      <div className="flex items-center gap-2 pb-5 pl-gutter md:pr-gutter">
-        <div role="group" aria-label="Quick filters" className="scrollx flex flex-1 gap-2 overflow-x-auto">
-          <button type="button" className="chip" aria-pressed={chipAll} onClick={() => setFilters({ ...filters, colours: [] })}>All</button>
-          {colourOptions.map((c) => (
-            <button key={c} type="button" className="chip" aria-pressed={filters.colours.length === 1 && filters.colours[0] === c} onClick={() => setFilters({ ...filters, colours: [c] })}>{c}</button>
-          ))}
-        </div>
-        <button type="button" onClick={() => setOpen(true)} aria-label={`Sort and filter${activeCount ? `, ${activeCount} active` : ""}`} className="relative flex min-h-touch min-w-touch items-center justify-center border-l border-hairline pr-2">
-          <Icon name="sliders" />
-          {activeCount > 0 && <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-z-accent" aria-hidden />}
-        </button>
+    <div className="z-wide pb-10">
+      <div className="flex items-center justify-between gap-4 px-4 lg:px-7">
+        <h1 className="font-sans text-[18px] font-semibold tracking-[-0.05em] text-z-accent">{title}</h1>
+        {products.length > 0 && <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="pill relative h-8 px-5 text-[13px] after:absolute after:-inset-1.5">Filter{active ? ` (${active})` : ""}</button>}
       </div>
-
-      <p className="px-gutter pb-4 text-[13px] text-taupe" aria-live="polite">{visible.length} {visible.length === 1 ? "piece" : "pieces"}</p>
-      {visible.length ? <ProductGrid products={visible} /> : (
-        <div><EmptyState title="Nothing matches" body="Try removing a filter to see more of the collection." />
-          <div className="px-gutter"><button className="btn-outline" onClick={() => setFilters(DEFAULT_FILTERS)}>Clear all filters</button></div></div>
-      )}
-      <FilterSheet open={open} onClose={() => setOpen(false)} state={filters} onChange={setFilters} colourOptions={colourOptions} resultCount={visible.length} />
-    </>
+      <div className="mb-3.5 mt-2.5 lg:mb-5"><CollectionChips items={collections} current={current} /></div>
+      <p className="sr-only" aria-live="polite">{visible.length} {visible.length === 1 ? "piece" : "pieces"}</p>
+      {products.length === 0 ? <EmptyState title="Coming soon" body="Pieces for this category are on their way." href="/shop/all" cta="Shop all" />
+        : visible.length ? <ProductGrid products={visible} />
+        : <div className="text-center"><EmptyState title="Nothing matches" body="Try removing a filter to see more of the collection." /><button type="button" className="pill h-11 px-6 text-[14px]" onClick={() => setFilters(DEFAULT_FILTERS)}>Clear all filters</button></div>}
+      <FilterSheet open={open} onClose={() => setOpen(false)} state={filters} onApply={setFilters} products={products} />
+    </div>
   );
 }

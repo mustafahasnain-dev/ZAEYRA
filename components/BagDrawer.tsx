@@ -2,64 +2,88 @@
 
 import Link from "next/link";
 import { isPending, useCart } from "./Providers";
-import { Overlay } from "./Overlay";
+import { Dim, Overlay } from "./Overlay";
 import { Icon } from "./Icons";
 import { ProductImage } from "./ProductImage";
 import { formatPKR } from "@/lib/format";
 import { SITE } from "@/lib/site";
+import type { CartLine, WooImage } from "@/lib/woo/types";
 
-export function BagDrawer() {
-  const { cart, loading, error, busy, remove, refresh, bagOpen, setBagOpen } = useCart();
-  if (!bagOpen) return null;
+/** A piece suggested inside the bag. */
+export interface Pick4 { slug: string; name: string; image: WooImage | null }
+
+/** The frosted sheet shared by the bag and the saved list. */
+export const SHEET = "ov-right absolute inset-y-0 right-0 flex w-full flex-col border-l border-white/60 bg-z-bg/90 text-z-ink backdrop-blur-[18px] max-sm:max-w-[90vw] sm:w-[450px]";
+export const CLOSE = "flex h-10 w-10 flex-none items-center justify-center rounded-[10px] bg-white text-z-ink lg:h-8 lg:w-8";
+
+function Line({ l, onClose }: { l: CartLine; onClose: () => void }) {
+  const { remove, setQuantity } = useCart();
+  const wait = isPending(l);
+  const step = "flex h-9 w-8 items-center justify-center text-z-muted disabled:opacity-30";
+  return (
+    <li className="flex gap-3 rounded-[20px] border border-z-line bg-white/75 p-[3px]">
+      <Link href={`/product/${l.slug}`} onClick={onClose} className="h-[112px] w-[82px] flex-none overflow-hidden rounded-[16px] sm:h-[120px] sm:w-[90px]"><ProductImage image={l.image} name={l.name} sizes="90px" /></Link>
+      <div className="flex min-w-0 flex-1 flex-col pb-1.5 pr-2.5 pt-3.5">
+        <div className="flex justify-between gap-3">
+          <Link href={`/product/${l.slug}`} onClick={onClose} className="text-[13px] leading-[1.25] sm:text-[14px]">{l.name}</Link>
+          <p className="whitespace-nowrap text-[12px] font-semibold tabular-nums sm:text-[13px]">{formatPKR(l.lineTotal)}</p>
+        </div>
+        <div className="mt-auto flex items-center justify-between gap-2 text-[12px] sm:text-[13px]">
+          <p className="min-w-0 text-z-muted">{l.meta.map((m) => <span key={m.name} className="mr-2 inline-block">{m.name === "Color" ? "Colour" : m.name} <b className="font-semibold text-z-ink">{m.value}</b></span>)}</p>
+          <div className="flex flex-none items-center" role="group" aria-label={`Quantity for ${l.name}`}>
+            <button type="button" aria-label="Decrease quantity" disabled={wait || l.quantity <= 1} onClick={() => void setQuantity(l.key, l.quantity - 1)} className={step}><Icon name="minus" width={12} height={12} /></button>
+            <output aria-live="polite" className="min-w-4 text-center tabular-nums text-z-muted">{l.quantity}</output>
+            <button type="button" aria-label="Increase quantity" disabled={wait || l.quantity >= 10} onClick={() => void setQuantity(l.key, l.quantity + 1)} className={step}><Icon name="plus" width={12} height={12} /></button>
+            <button type="button" aria-label={`Remove ${l.name}`} disabled={wait} onClick={() => void remove(l.key)} className={`${step} ml-1`}><Icon name="trash" width={17} height={17} /></button>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export function BagDrawer({ picks }: { picks: Pick4[] }) {
+  const { cart, loading, error, busy, refresh, bagOpen, setBagOpen } = useCart();
   const close = () => setBagOpen(false);
   const items = cart?.items ?? [];
   const subtotal = cart?.subtotal ?? 0;
   const left = SITE.freeDeliveryOver - subtotal;
+  const checkout = "pill h-[46px] w-full !rounded-[10px] text-[14px]";
 
   return (
-    <Overlay label="Your bag" onClose={close}>
-      <button type="button" aria-label="Close bag" tabIndex={-1} onClick={close} className="absolute inset-0 bg-[#0f0b08]/55" />
-      <div className="absolute inset-y-0 right-0 flex w-full flex-col bg-z-bg text-z-ink md:w-[460px]">
-        <div className="flex h-16 flex-none items-center justify-between border-b border-z-line pl-6 pr-2 md:h-20 md:pl-8 md:pr-3">
-          <h2 className="text-[28px] md:text-[32px]">Your bag ({cart?.count ?? 0})</h2>
-          <button type="button" data-autofocus aria-label="Close bag" onClick={close} className="flex h-12 w-12 items-center justify-center"><Icon name="close" width={24} height={24} /></button>
+    <Overlay open={bagOpen} label="Your bag" onClose={close}>
+      <Dim onClose={close} label="Close bag" />
+      <div className={`${SHEET} p-6`}>
+        <div className="mb-5 flex flex-none items-center justify-between">
+          <button type="button" data-autofocus aria-label="Close bag" onClick={close} className={CLOSE}><Icon name="close" width={16} height={16} /></button>
+          <h2 className="font-sans text-[13px] font-semibold text-z-accent">Your bag <span className="ml-1 text-[11px] font-normal tabular-nums text-z-ink">( {formatPKR(subtotal)} )</span></h2>
         </div>
-        {items.length > 0 && (
-          <div className="flex-none bg-z-alt px-6 py-4 md:px-8">
-            <p className="text-[14px]">{left > 0 ? <>You are <span className="font-medium">{formatPKR(left)}</span> away from free delivery</> : "Your order has free delivery"}</p>
-            <div className="mt-2.5 h-1 bg-z-line"><div className="h-1 bg-z-accent" style={{ width: `${Math.min(100, (subtotal / SITE.freeDeliveryOver) * 100)}%` }} /></div>
-          </div>
-        )}
-        <div className="flex-1 overflow-y-auto px-6 py-2 md:px-8" aria-busy={busy}>
-          {error && (
-            <div role="alert" className="py-4 text-[14px] text-error">{error} <button type="button" onClick={() => void refresh()} className="min-h-touch underline">Try again</button></div>
-          )}
+
+        <div className="no-bar min-h-0 flex-1 overflow-y-auto" aria-busy={busy}>
+          {error && <div role="alert" className="pb-4 text-[14px] text-error">{error} <button type="button" onClick={() => void refresh()} className="min-h-touch underline">Try again</button></div>}
           {loading && !cart && <p className="py-12 text-center text-z-muted">Loading your bag…</p>}
-          {cart && items.length === 0 && <p className="py-12 text-center text-[15px] text-z-muted">Your bag is empty.</p>}
-          <ul>
-            {items.map((l) => (
-              <li key={l.key} className="flex gap-4 border-b border-z-line py-[18px]">
-                <Link href={`/product/${l.slug}`} onClick={close} className="h-20 w-16 flex-none md:h-[90px] md:w-[72px]"><ProductImage image={l.image} name={l.name} sizes="72px" /></Link>
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif text-[20px] leading-tight md:text-[22px]">{l.name}</p>
-                  <p className="mt-0.5 text-[13px] text-z-muted">{[...l.meta.map((m) => m.value), `Qty ${l.quantity}`].join(" · ")}</p>
-                  <p className="mt-1.5 text-[14px] tabular-nums">{formatPKR(l.lineTotal)}</p>
-                </div>
-                <button type="button" disabled={isPending(l)} onClick={() => void remove(l.key)} aria-label={`Remove ${l.name}`} className="h-11 self-start text-[13px] text-z-muted underline disabled:opacity-40">Remove</button>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="flex-none border-t border-z-line px-6 pb-7 pt-4 md:px-8">
-          {items.length > 0 && (
+          {cart && items.length === 0 && (
             <>
-              <p className="mb-3.5 flex justify-between text-[15px]"><span>Subtotal</span><span className="tabular-nums">{formatPKR(subtotal)}</span></p>
-              <Link href="/checkout" onClick={close} className="z-btn h-[54px] w-full bg-z-dark font-medium text-z-bg">Checkout</Link>
-              <Link href="/bag" onClick={close} className="mt-1 flex h-11 items-center justify-center text-[14px] underline">View bag and change quantities</Link>
+              <p className="pt-4 text-[20px] font-medium leading-tight tracking-[-0.04em] text-z-accent sm:text-[22px]">Your bag is empty!</p>
+              <p className="mt-1 text-[13px]">Let’s get started</p>
+              <Link href="/shop/all" onClick={close} className="pill mt-6 h-10 gap-2 px-[18px] text-[13px]">Shop now <Icon name="arrow-up" width={13} height={13} /></Link>
+              {picks.length > 0 && (
+                <div className="mt-7 pb-6">
+                  <div className="mb-2.5 flex items-center justify-between gap-3"><p className="text-[13px] font-medium tracking-[-0.03em]">Curated collection for you</p><Link href="/shop/all" onClick={close} className="pill h-7 px-3 text-[11px]">Discover more</Link></div>
+                  <ul className="grid grid-cols-4 gap-1.5">
+                    {picks.map((p) => <li key={p.slug}><Link href={`/product/${p.slug}`} onClick={close} aria-label={p.name} className="block aspect-[3/4] overflow-hidden rounded-[14px]"><ProductImage image={p.image} name={p.name} sizes="100px" /></Link></li>)}
+                  </ul>
+                </div>
+              )}
             </>
           )}
-          <button type="button" onClick={close} className="h-11 w-full text-[14px] underline">Continue shopping</button>
-          <p className="mt-1 text-center text-[12px] text-z-muted">Cash on delivery available</p>
+          <ul className="space-y-2.5">{items.map((l) => <Line key={l.key} l={l} onClose={close} />)}</ul>
+        </div>
+
+        <div className="flex-none border-t border-z-ink/15 pb-[env(safe-area-inset-bottom)] pt-4">
+          {items.length > 0 && <p className="mb-2 text-[12px] text-z-muted">{left > 0 ? `${formatPKR(left)} away from free delivery` : "Your order has free delivery"}</p>}
+          <p className="mb-3 flex justify-between text-[13px] font-semibold"><span>Total</span><span className="tabular-nums">{formatPKR(subtotal)}</span></p>
+          {items.length > 0 ? <Link href="/checkout" onClick={close} className={checkout}>Check out</Link> : <button type="button" disabled className={checkout}>Check out</button>}
         </div>
       </div>
     </Overlay>

@@ -10,6 +10,7 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     // WebP only: AVIF files are a little smaller but take much longer to create on the first visit.
     formats: ["image/webp"],
+    qualities: [75, 90],
     remotePatterns: [{ protocol: "https", hostname: wpHost, pathname: "/wp-content/uploads/**" }],
   },
 };
