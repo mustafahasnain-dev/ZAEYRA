@@ -90,7 +90,7 @@ details.acc[open]::details-content { block-size: auto; }
 
 .z-spin3d { animation: z-spin3d 9s linear infinite; }
 .z-kb { animation: z-kb 14s ease-in-out infinite alternate; }
-.z-snap { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.z-snap { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .z-snap::-webkit-scrollbar, .no-bar::-webkit-scrollbar { display: none; }
 @keyframes z-rise { from { opacity: .01; transform: translateY(20px); } }
 @keyframes z-spin { to { transform: rotate(1turn); } }
